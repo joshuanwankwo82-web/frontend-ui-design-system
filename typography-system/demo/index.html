@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Typography Engineering System — Interactive Lab</title>
+<style>
+  /* ==========================================================================
+     1. METRIC-MATCHED @font-face FALLBACKS (Zero-CLS Demonstration)
+     ========================================================================== */
+  @font-face {
+    font-family: "Inter Fallback";
+    src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans"), sans-serif;
+    size-adjust: 107%;
+    ascent-override: 90%;
+    descent-override: 22%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: "Unmatched Serif Fallback";
+    src: local("Times New Roman"), local("Georgia"), serif;
+    /* Intentionally NO size-adjust or metric overrides to demonstrate raw CLS jump */
+  }
+
+  /* ==========================================================================
+     2. FLUID MODULAR SCALE, UNITLESS LEADING & OPTICAL TRACKING TOKENS
+     ========================================================================== */
+  :root {
+    --font-primary: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-matched-fallback: "Inter Fallback", Arial, sans-serif;
+    --font-unmatched-fallback: "Unmatched Serif Fallback", serif;
+    --font-active: var(--font-primary);
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* Fluid Type Scale (vw + rem for WCAG 1.4.4 zoom compliance) */
+    --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+    --text-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.9375rem);
+    --text-base: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+    --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+    --text-xl: clamp(1.375rem, 1.2rem + 0.9vw, 1.875rem);
+    --text-display: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+
+    /* Crisp stable UI tokens */
+    --text-ui-sm: 0.875rem;
+    --text-ui-md: 1rem;
+
+    /* Unitless line-height & tracking */
+    --leading-tight: 1.12;
+    --leading-snug: 1.3;
+    --leading-normal: 1.6;
+    --tracking-display: -0.025em;
+    --tracking-heading: -0.015em;
+    --tracking-caps: 0.06em;
+    --measure-prose: 65ch;
+
+    /* Surface & ink palette */
+    --bg-canvas: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --border-subtle: #e2e8f0;
+    --border-control: #94a3b8;
+    --ink-primary: #0f172a;
+    --ink-secondary: #475569;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+  }
+
+  html {
+    font-size: 100%; /* Never 62.5% */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-active);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    font-optical-sizing: auto;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+
+  /* WCAG 2.2 SC 1.4.12 Text Spacing Override Stress Test */
+  body.wcag-spacing-override * {
+    line-height: 1.5 !important;
+    letter-spacing: 0.12em !important;
+    word-spacing: 0.16em !important;
+  }
+  body.wcag-spacing-override p {
+    margin-block-end: 2em !important;
+  }
+
+  h1, h2, h3, p { margin: 0; overflow-wrap: break-word; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--bg-subtle);
+    padding: 0.125em 0.35em;
+    border-radius: 0.25rem;
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* ==========================================================================
+     3. STICKY LAB TOOLBAR
+     ========================================================================== */
+  .lab-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-surface);
+    border-block-end: 1px solid var(--border-subtle);
+    padding: 0.75rem clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .lab-bar__inner {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: var(--text-ui-sm);
+  }
+
+  .control-label {
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+
+  .lab-select,
+  .lab-btn {
+    min-block-size: 2.35rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--border-control);
+    border-radius: 0.5rem;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-ui-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lab-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .lab-select:focus-visible,
+  .lab-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .cls-pill {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ==========================================================================
+     4. LAB SECTIONS & PATTERNS A-E
+     ========================================================================== */
+  .container {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    padding: 2rem clamp(1rem, 2.5vw, 2rem) 4rem;
+    display: grid;
+    gap: 2rem;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.875rem;
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+    color: var(--accent);
+  }
+
+  .heading-display {
+    font-size: var(--text-display);
+    font-weight: 750;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+    max-inline-size: 22ch;
+  }
+
+  .heading-section {
+    font-size: var(--text-xl);
+    font-weight: 650;
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+  }
+
+  .subcopy {
+    color: var(--ink-secondary);
+    max-inline-size: var(--measure-prose);
+    text-wrap: pretty;
+  }
+
+  /* Pattern A: Balance vs Wrap Comparison */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+  }
+
+  .compare-box {
+    padding: 1.15rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .demo-h-unbalanced {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-heading);
+    text-wrap: wrap;
+    max-inline-size: 23ch;
+  }
+
+  .demo-h-balanced {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+    max-inline-size: 23ch;
+  }
+
+  /* Pattern B: Live Scale Readout Table */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+  }
+
+  .scale-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .scale-table th,
+  .scale-table td {
+    padding: 0.65rem 0.85rem;
+    border-block-end: 1px solid var(--border-subtle);
+    text-align: start;
+  }
+
+  .scale-table th {
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    font-weight: 600;
+  }
+
+  .scale-table tr:last-child td { border-block-end: 0; }
+  .numeric { text-align: end !important; font-variant-numeric: tabular-nums lining-nums; }
+
+  /* Pattern C: Editorial Prose & Measure */
+  .prose {
+    max-inline-size: var(--measure-prose);
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    border: 1px dashed var(--border-control);
+    background: var(--bg-subtle);
+  }
+
+  .prose p { text-wrap: pretty; }
+
+  .prose blockquote {
+    padding-inline-start: 1rem;
+    border-inline-start: 3px solid var(--accent);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+    color: var(--ink-primary);
+  }
+
+  /* Pattern D: Tabular vs Proportional Numerals */
+  .ticker-box {
+    font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+    font-weight: 750;
+    line-height: 1.15;
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    display: inline-block;
+  }
+
+  .ticker-box--proportional { font-variant-numeric: proportional-nums; }
+  .ticker-box--tabular { font-variant-numeric: tabular-nums lining-nums slashed-zero; }
+
+  /* Pattern E: UI Controls & contenteditable text-wrap: stable */
+  .editor-surface {
+    min-block-size: 5.5rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-control);
+    background: var(--bg-surface);
+    text-wrap: stable;
+    line-height: var(--leading-normal);
+  }
+
+  .editor-surface:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+  <header class="lab-bar">
+    <div class="lab-bar__inner">
+      <div class="control-group">
+        <label class="control-label" for="font-swap-select">Font Swap / CLS Sim:</label>
+        <select id="font-swap-select" class="lab-select">
+          <option value="primary">Primary Sans Stack</option>
+          <option value="matched">Metric-Matched Fallback (size-adjust: 107%)</option>
+          <option value="unmatched">Unmatched Serif Fallback (Raw CLS Shift)</option>
+        </select>
+        <span class="cls-pill" id="cls-delta">Block Δ: 0px</span>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label" for="root-zoom">User Root Size:</label>
+        <select id="root-zoom" class="lab-select">
+          <option value="100%">100% (16px default)</option>
+          <option value="125%">125% (20px large)</option>
+          <option value="150%">150% (24px extra-large)</option>
+          <option value="200%">200% (32px WCAG 1.4.4)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <button type="button" class="lab-btn" id="btn-wcag-spacing" aria-pressed="false">
+          WCAG 1.4.12 Spacing Test: Off
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO SPECIMEN (Measured for Font-Swap CLS Delta) -->
+    <section class="card" id="cls-specimen" aria-labelledby="hero-title">
+      <span class="eyebrow">Fluid Modular Scale · Zero-CLS Fallbacks · Optical Rhythm</span>
+      <h1 id="hero-title" class="heading-display">Typography engineered to survive real content, zoom, and slow networks</h1>
+      <p class="subcopy">Toggle the <strong>Font Swap / CLS Sim</strong> above to watch how <code>size-adjust</code>, <code>ascent-override</code>, and <code>descent-override</code> preserve vertical block height compared to an unadjusted fallback, or increase <strong>User Root Size</strong> to <code>200%</code> to verify <code>rem + vw</code> scaling.</p>
+    </section>
+
+    <!-- PATTERN A: OPTICAL WRAPPING (text-wrap: balance) -->
+    <section class="card" aria-labelledby="balance-heading">
+      <div>
+        <span class="eyebrow">Pattern A · Heading Optical Rhythm &amp; Inverse Tracking</span>
+        <h2 id="balance-heading" class="heading-section"><code>text-wrap: balance</code> vs. Default Greedy Wrapping</h2>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-box">
+          <span class="eyebrow" style="color: var(--ink-secondary);">Avoid: Default text-wrap: wrap</span>
+          <h3 class="demo-h-unbalanced">Design systems scale fastest when type tokens stay tiny</h3>
+          <p style="font-size: var(--text-sm); color: var(--ink-secondary);">Leaves an awkward single-word orphan ("tiny") dangling on the final line.</p>
+        </div>
+        <div class="compare-box">
+          <span class="eyebrow">Prefer: text-wrap: balance + -0.015em tracking</span>
+          <h3 class="demo-h-balanced">Design systems scale fastest when type tokens stay tiny</h3>
+          <p style="font-size: var(--text-sm); color: var(--ink-secondary);">Equalizes line lengths automatically across up to 6 lines without manual <code>&lt;br&gt;</code> hacks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN B: FLUID TYPE SCALE MATRIX -->
+    <section class="card" aria-labelledby="scale-heading">
+      <div>
+        <span class="eyebrow">Pattern B · Bounded Fluid Scale (WCAG 1.4.4 Safe)</span>
+        <h2 id="scale-heading" class="heading-section">Live Computed Role Sizes Across Viewport &amp; User Zoom</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th scope="col">Token</th>
+              <th scope="col">CSS Formula (<code>rem + vw</code>)</th>
+              <th scope="col">Specimen</th>
+              <th scope="col" class="numeric">Computed px</th>
+            </tr>
+          </thead>
+          <tbody id="scale-tbody">
+            <tr data-token="--text-display">
+              <td><code>--text-display</code></td>
+              <td><code>clamp(2rem, 1.5rem + 2.5vw, 3.5rem)</code></td>
+              <td><span style="font-size: var(--text-display); font-weight: 750; line-height: 1.1; letter-spacing: -0.025em;">Aa Display</span></td>
+              <td class="numeric" data-px>--</td>
+            </tr>
+            <tr data-token="--text-xl">
+              <td><code>--text-xl</code></td>
+              <td><code>clamp(1.375rem, 1.2rem + 0.9vw, 1.875rem)</code></td>
+              <td><span style="font-size: var(--text-xl); font-weight: 650; line-height: 1.25;">Section Heading</span></td>
+              <td class="numeric" data-px>--</td>
+            </tr>
+            <tr data-token="--text-lg">
+              <td><code>--text-lg</code></td>
+              <td><code>clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem)</code></td>
+              <td><span style="font-size: var(--text-lg); font-weight: 600;">Lead / Subheading</span></td>
+              <td class="numeric" data-px>--</td>
+            </tr>
+            <tr data-token="--text-base">
+              <td><code>--text-base</code></td>
+              <td><code>clamp(1rem, 0.96rem + 0.22vw, 1.125rem)</code></td>
+              <td><span style="font-size: var(--text-base);">Body Prose Baseline</span></td>
+              <td class="numeric" data-px>--</td>
+            </tr>
+            <tr data-token="--text-sm">
+              <td><code>--text-sm</code></td>
+              <td><code>clamp(0.875rem, 0.84rem + 0.18vw, 0.9375rem)</code></td>
+              <td><span style="font-size: var(--text-sm); color: var(--ink-secondary);">Supporting Metadata</span></td>
+              <td class="numeric" data-px>--</td>
+            </tr>
+            <tr data-token="--text-xs">
+              <td><code>--text-xs</code></td>
+              <td><code>clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem)</code></td>
+              <td><span class="eyebrow">MICRO LABEL (+0.06EM)</span></td>
+              <td class="numeric" data-px>--</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PATTERN C: EDITORIAL PROSE & MEASURE -->
+    <section class="card" aria-labelledby="prose-heading">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <span class="eyebrow">Pattern C · Cross-Screen Readability &amp; Vertical Rhythm</span>
+          <h2 id="prose-heading" class="heading-section">Optimal Measure (<code>65ch</code>) &amp; <code>text-wrap: pretty</code></h2>
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="measure-slider">Measure (<span id="measure-val">65</span>ch):</label>
+          <input type="range" id="measure-slider" min="40" max="90" value="65">
+        </div>
+      </div>
+
+      <article class="prose" id="prose-demo">
+        <p>Long-form prose thrives between <strong>55 and 75 characters per line</strong>. When lines stretch across an unconstrained 1440px monitor, the reader's eye loses track of the next line's left edge during the return sweep. Pairing <code>max-inline-size: 65ch</code> with unitless <code>line-height: 1.6</code> and <code>text-wrap: pretty</code> keeps paragraphs effortless to scan and prevents lonely single-word orphans at the end of paragraphs.</p>
+        <blockquote>“Use unitless line-height values so child elements inherit proportional ratios rather than fixed pixel line boxes.”</blockquote>
+      </article>
+    </section>
+
+    <!-- PATTERN D: TABULAR VS PROPORTIONAL NUMERALS -->
+    <section class="card" aria-labelledby="tabular-heading">
+      <div>
+        <span class="eyebrow">Pattern D · OpenType Numeric Discipline</span>
+        <h2 id="tabular-heading" class="heading-section">Live Telemetry: Proportional Jitter vs. <code>tabular-nums</code> Stability</h2>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-box">
+          <span class="eyebrow" style="color: var(--ink-secondary);">Proportional Numerals (Jitters Horizontally)</span>
+          <div><span class="ticker-box ticker-box--proportional" id="ticker-prop">$14,289.11</span></div>
+        </div>
+        <div class="compare-box">
+          <span class="eyebrow">tabular-nums lining-nums (Zero Horizontal Shift)</span>
+          <div><span class="ticker-box ticker-box--tabular" id="ticker-tab">$14,289.11</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN E: LIVE EDITOR WITH text-wrap: stable -->
+    <section class="card" aria-labelledby="stable-heading">
+      <div>
+        <span class="eyebrow">Pattern E · Interactive Editing &amp; Crisp UI Controls</span>
+        <h2 id="stable-heading" class="heading-section"><code>text-wrap: stable</code> Live Editor Specimen</h2>
+        <p class="subcopy">Click inside the editable paragraph below and type in the middle of the second sentence—<code>text-wrap: stable</code> keeps preceding lines anchored instead of re-wrapping the whole paragraph backward.</p>
+      </div>
+      <div class="editor-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Editable text-wrap stable demo">
+        Editable note: Fluid display scales shine on marketing headers, while interactive controls, inputs, and editors stay grounded on predictable rem steps so typing and localization never surprise the user.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const specimen = document.getElementById('cls-specimen');
+      const clsDelta = document.getElementById('cls-delta');
+      let baselineHeight = specimen.getBoundingClientRect().height;
+
+      function updateScaleReadout() {
+        const probe = document.createElement('span');
+        probe.style.position = 'absolute';
+        probe.style.visibility = 'hidden';
+        document.body.appendChild(probe);
+
+        document.querySelectorAll('#scale-tbody tr').forEach(function (row) {
+          const token = row.getAttribute('data-token');
+          probe.style.fontSize = 'var(' + token + ')';
+          const px = parseFloat(getComputedStyle(probe).fontSize);
+          row.querySelector('[data-px]').textContent = px.toFixed(2) + 'px';
+        });
+        document.body.removeChild(probe);
+      }
+
+      document.getElementById('font-swap-select').addEventListener('change', function (e) {
+        const val = e.target.value;
+        if (val === 'primary') {
+          root.style.setProperty('--font-active', 'var(--font-primary)');
+          baselineHeight = specimen.getBoundingClientRect().height;
+          clsDelta.textContent = 'Block Δ: 0px';
+          return;
+        }
+        const stack = val === 'matched' ? 'var(--font-matched-fallback)' : 'var(--font-unmatched-fallback)';
+        root.style.setProperty('--font-active', stack);
+        const currentH = specimen.getBoundingClientRect().height;
+        const diff = Math.round(currentH - baselineHeight);
+        clsDelta.textContent = 'Block Δ: ' + (diff > 0 ? '+' : '') + diff + 'px';
+      });
+
+      document.getElementById('root-zoom').addEventListener('change', function (e) {
+        root.style.fontSize = e.target.value;
+        baselineHeight = specimen.getBoundingClientRect().height;
+        clsDelta.textContent = 'Block Δ: 0px';
+        updateScaleReadout();
+      });
+
+      const wcagBtn = document.getElementById('btn-wcag-spacing');
+      wcagBtn.addEventListener('click', function () {
+        const active = wcagBtn.getAttribute('aria-pressed') !== 'true';
+        wcagBtn.setAttribute('aria-pressed', String(active));
+        wcagBtn.textContent = 'WCAG 1.4.12 Spacing Test: ' + (active ? 'On' : 'Off');
+        document.body.classList.toggle('wcag-spacing-override', active);
+      });
+
+      const measureSlider = document.getElementById('measure-slider');
+      const measureVal = document.getElementById('measure-val');
+      measureSlider.addEventListener('input', function () {
+        measureVal.textContent = measureSlider.value;
+        root.style.setProperty('--measure-prose', measureSlider.value + 'ch');
+      });
+
+      // Live proportional vs tabular numeral ticker
+      const tickerProp = document.getElementById('ticker-prop');
+      const tickerTab = document.getElementById('ticker-tab');
+      const frames = ['$14,289.11', '$11,111.11', '$88,904.88', '$10,711.01', '$94,380.67'];
+      let fIdx = 0;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      setInterval(function () {
+        if (reduced.matches) return;
+        fIdx = (fIdx + 1) % frames.length;
+        tickerProp.textContent = frames[fIdx];
+        tickerTab.textContent = frames[fIdx];
+      }, 900);
+
+      window.addEventListener('resize', function () {
+        baselineHeight = specimen.getBoundingClientRect().height;
+        updateScaleReadout();
+      });
+
+      updateScaleReadout();
+    })();
+  </script>
+</body>
+</html>

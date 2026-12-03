@@ -1,0 +1,55 @@
+/* src/styles/components/optimistic-controls.css
+ * Pattern B: Sub-200ms Optimistic Toggle & Clean Rollback Visual Cue.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer states {
+  .optimistic-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-block-size: 2.5rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--fb-border-control);
+    border-radius: 9999px;
+    background: var(--fb-surface);
+    color: var(--fb-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 100ms ease, border-color 100ms ease, transform 80ms ease;
+  }
+
+  .optimistic-toggle:active {
+    transform: scale(0.97);
+  }
+
+  .optimistic-toggle[aria-pressed="true"] {
+    border-color: var(--fb-primary);
+    background: var(--fb-primary);
+    color: #ffffff;
+  }
+
+  /* Subtle syncing hint while background request settles without blocking the user */
+  .optimistic-toggle[data-sync="pending"] {
+    opacity: 0.88;
+  }
+
+  .optimistic-toggle[data-sync="rolled-back"] {
+    border-color: var(--fb-err-border);
+  }
+
+  .optimistic-toggle:focus-visible {
+    outline: 3px solid var(--fb-focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--fb-focus-halo);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .optimistic-toggle {
+      transition: none;
+      transform: none;
+    }
+  }
+}

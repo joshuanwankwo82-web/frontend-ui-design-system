@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive &amp; Data States System — Engineering Lab</title>
+<style>
+  /* ==========================================================================
+     1. STATE & UNIVERSAL DUAL-RING FOCUS TOKENS (LIGHT + DARK)
+     ========================================================================== */
+  :root {
+    color-scheme: light;
+    --focus-outer: #1d4ed8;
+    --focus-halo: #ffffff;
+    --scroll-margin-top: 4.75rem;
+
+    --canvas: #f8fafc;
+    --surface: #ffffff;
+    --surface-hover: #f1f5f9;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --border-strong: #64748b;
+
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --primary-fg: #ffffff;
+
+    --skeleton-a: #e2e8f0;
+    --skeleton-b: #f1f5f9;
+
+    --error-bg: #fef2f2;
+    --error-border: #dc2626;
+    --error-fg: #7f1d1d;
+
+    --ok-bg: #dcfce7;
+    --ok-fg: #166534;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --focus-outer: #60a5fa;
+    --focus-halo: #0b1120;
+
+    --canvas: #0b1120;
+    --surface: #111827;
+    --surface-hover: #1e293b;
+    --ink: #f8fafc;
+    --ink-muted: #94a3b8;
+    --border: rgb(248 250 252 / 0.14);
+    --border-strong: #94a3b8;
+
+    --primary: #2563eb;
+    --primary-hover: #3b82f6;
+    --primary-fg: #ffffff;
+
+    --skeleton-a: #1e293b;
+    --skeleton-b: #334155;
+
+    --error-bg: rgb(127 29 29 / 0.30);
+    --error-border: #f87171;
+    --error-fg: #fecaca;
+
+    --ok-bg: rgb(22 101 52 / 0.36);
+    --ok-fg: #bbf7d0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* WCAG 2.2 SC 2.4.11 Focus Not Obscured clearance below sticky header */
+  :is(a, button, input, select, [tabindex]):not([tabindex="-1"]) {
+    scroll-margin-block-start: var(--scroll-margin-top);
+    scroll-margin-block-end: 2rem;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.84em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+  }
+
+  /* ==========================================================================
+     2. INTERACTION STATES: DEFAULT, HOVER, ACTIVE, DUAL-RING FOCUS, DISABLED, BUSY
+     ========================================================================== */
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem; /* 44px touch target */
+    padding-inline: 1rem;
+    border: 1px solid var(--primary);
+    border-radius: 0.5rem;
+    background: var(--primary);
+    color: var(--primary-fg);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, transform 90ms ease;
+  }
+
+  .action-btn--secondary {
+    border-color: var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* Gated to hover-capable devices (and disabled when simulating touch in lab) */
+  @media (hover: hover) and (pointer: fine) {
+    body:not(.simulate-touch) .action-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+      background: var(--primary-hover);
+    }
+    body:not(.simulate-touch) .action-btn--secondary:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  /* Momentary physical press feedback */
+  .action-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):active {
+    transform: scale(0.98);
+  }
+
+  /* Universal Dual-Color Focus Ring (>= 3:1 over BOTH light & dark surfaces) */
+  .action-btn:focus-visible,
+  .search-input:focus-visible,
+  .check-input:focus-visible {
+    outline: 3px solid var(--focus-outer);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-halo);
+  }
+
+  .action-btn:disabled,
+  .action-btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .action-btn[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .action-btn__spinner {
+    display: none;
+  }
+
+  .action-btn[aria-busy="true"] .action-btn__spinner {
+    display: inline-block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 9999px;
+    animation: spin 0.75s linear infinite;
+  }
+
+  .action-btn[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  /* ==========================================================================
+     3. STICKY HEADER & LAB LAYOUT
+     ========================================================================== */
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-block-end: 1px solid var(--border);
+    padding: 0.75rem clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .sticky-bar__inner {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .container {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    padding: 1.75rem clamp(1rem, 2.5vw, 2rem) 4rem;
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .specimen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+  }
+
+  .specimen-card {
+    padding: 1.15rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    display: grid;
+    gap: 0.65rem;
+    align-content: start;
+  }
+
+  .dark-hero-strip {
+    padding: 1.15rem;
+    border-radius: 0.625rem;
+    background: #1e3a8a;
+    color: #ffffff;
+    display: grid;
+    gap: 0.65rem;
+    align-content: start;
+  }
+
+  .log-bar {
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface-hover);
+    font-size: 0.875rem;
+  }
+
+  /* ==========================================================================
+     4. DATA LIFECYCLE STATES: SKELETONS, EMPTY (2 KINDS) & ERROR RECOVERY
+     ========================================================================== */
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    min-block-size: 2.75rem;
+    padding-inline: 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    min-inline-size: min(100%, 17rem);
+  }
+
+  .data-region {
+    min-block-size: 13.5rem;
+  }
+
+  [hidden] { display: none !important; }
+
+  .skeleton-list,
+  .project-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .skeleton-row {
+    block-size: 3.75rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(90deg, var(--skeleton-a) 25%, var(--skeleton-b) 50%, var(--skeleton-a) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  .project-row {
+    min-block-size: 3.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .pill-ok {
+    padding: 0.15rem 0.55rem;
+    border-radius: 9999px;
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .state-card {
+    padding: 2rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--canvas);
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 0.65rem;
+  }
+
+  .state-card h3 { margin: 0; font-size: 1.125rem; }
+  .state-card p { margin: 0; max-inline-size: 46ch; color: var(--ink-muted); font-size: 0.9375rem; }
+
+  .state-card--error {
+    border-color: var(--error-border);
+    border-width: 1.5px;
+    background: var(--error-bg);
+    color: var(--error-fg);
+  }
+  .state-card--error p { color: inherit; }
+
+  /* Pre-mountedvisually-hidden / inline live alert announcer */
+  .sr-alert {
+    font-weight: 700;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .action-btn,
+    .action-btn[aria-busy="true"] .action-btn__spinner,
+    .skeleton-row {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  body.reduced-motion .action-btn,
+  body.reduced-motion .action-btn[aria-busy="true"] .action-btn__spinner,
+  body.reduced-motion .skeleton-row {
+    transition: none !important;
+    animation: none !important;
+  }
+</style>
+</head>
+<body>
+  <header class="sticky-bar">
+    <div class="sticky-bar__inner">
+      <strong>Interactive &amp; Data States Lab</strong>
+
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="action-btn action-btn--secondary" id="btn-touch-sim" aria-pressed="false">
+          Simulate Touch (No Hover): Off
+        </button>
+        <button type="button" class="action-btn action-btn--secondary" id="btn-motion" aria-pressed="false">
+          Reduced Motion: Off
+        </button>
+        <button type="button" class="action-btn action-btn--secondary" id="btn-theme" aria-pressed="false">
+          Dark Mode: Off
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="log-bar" id="event-log" role="status" aria-live="polite">
+      State Telemetry: Ready — press <code>Tab</code> to test two-color focus rings, click <strong>Save Changes</strong> rapidly to test duplicate-submit blocking, or switch async data states below.
+    </div>
+
+    <!-- SECTION 1: INTERACTION STATES -->
+    <section class="panel" aria-labelledby="interaction-heading">
+      <div>
+        <span class="eyebrow">Part 1 · Interaction States (Pointer, Keyboard &amp; Availability)</span>
+        <h1 id="interaction-heading" style="margin:0.2rem 0 0; font-size:clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem);">
+          Hover Gating, Snappy Active Press, Dual-Color <code>:focus-visible</code> &amp; Guarded Async Actions
+        </h1>
+      </div>
+
+      <div class="specimen-grid">
+        <!-- Specimen A: Dual-color focus over dark surface -->
+        <div class="dark-hero-strip">
+          <span class="eyebrow" style="color:#93c5fd;">Two-Color Focus Ring Proof (WCAG 1.4.11 &amp; 2.4.13)</span>
+          <p style="margin:0; font-size:0.875rem; opacity:0.92;">
+            Press <code>Tab</code> onto this button: the inner halo + outer ring maintains <code>&gt;= 3:1</code> contrast even against a dark blue hero background.
+          </p>
+          <div>
+            <button type="button" class="action-btn" id="btn-focus-demo">
+              Tab Here to Inspect Ring
+            </button>
+          </div>
+        </div>
+
+        <!-- Specimen B: In-Flight Async Button (aria-busy="true" duplicate-submit lock) -->
+        <div class="specimen-card">
+          <span class="eyebrow">Loading &amp; Duplicate-Submit Guard (<code>aria-busy</code>)</span>
+          <p style="margin:0; font-size:0.875rem; color:var(--ink-muted);">
+            Click twice rapidly while saving—duplicate requests are blocked automatically (<strong id="blocked-count">0</strong> duplicates prevented).
+          </p>
+          <div>
+            <button type="button" class="action-btn" id="btn-save" aria-busy="false" aria-disabled="false">
+              <span class="action-btn__spinner" aria-hidden="true"></span>
+              <span class="action-btn__label">Save changes</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Specimen C: Focus-Discoverable aria-disabled="true" with reason -->
+        <div class="specimen-card">
+          <span class="eyebrow">Focus-Discoverable <code>aria-disabled="true"</code></span>
+          <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; font-weight:600; cursor:pointer;">
+            <input type="checkbox" class="check-input" id="chk-prereq" style="inline-size:1.15rem; block-size:1.15rem;">
+            Confirm production release checklist
+          </label>
+          <div>
+            <button
+              type="button"
+              class="action-btn"
+              id="btn-deploy"
+              aria-disabled="true"
+              aria-describedby="deploy-reason"
+            >
+              Deploy to Production
+            </button>
+          </div>
+          <p id="deploy-reason" style="margin:0; font-size:0.8rem; color:var(--ink-muted);">
+            Blocked: check the confirmation box above to enable deployment (stays keyboard-focusable!).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: DATA LIFECYCLE FINITE STATE MACHINE -->
+    <section class="panel" aria-labelledby="data-heading">
+      <div>
+        <span class="eyebrow">Part 2 · Asynchronous Data Lifecycle State Machine</span>
+        <h2 id="data-heading" style="margin:0.2rem 0 0; font-size:1.3rem;">
+          Mutually Exclusive States: <code>Populated</code> · <code>Loading</code> · <code>Empty (Filter vs. Onboarding)</code> · <code>Error</code>
+        </h2>
+      </div>
+
+      <div class="toolbar-row">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;" role="group" aria-label="Simulate data lifecycle state">
+          <button type="button" class="action-btn action-btn--secondary" data-sim-state="populated" aria-pressed="true">Populated (3)</button>
+          <button type="button" class="action-btn action-btn--secondary" data-sim-state="loading" aria-pressed="false">Loading Skeleton</button>
+          <button type="button" class="action-btn action-btn--secondary" data-sim-state="empty-filtered" aria-pressed="false">Empty (No Match)</button>
+          <button type="button" class="action-btn action-btn--secondary" data-sim-state="empty-onboarding" aria-pressed="false">Empty (First Use)</button>
+          <button type="button" class="action-btn action-btn--secondary" data-sim-state="error" aria-pressed="false">Network Error</button>
+        </div>
+
+        <div>
+          <label for="project-search" style="font-size:0.8rem; font-weight:600; margin-inline-end:0.35rem;">Filter:</label>
+          <input id="project-search" type="search" class="search-input" placeholder="Search projects (e.g. 'zzzz')...">
+        </div>
+      </div>
+
+      <!-- Pre-mounted assertive alert node (MDN: must exist in DOM prior to text injection) -->
+      <div id="error-live-alert" role="alert" class="sr-alert" style="color:var(--error-fg); font-size:0.875rem;"></div>
+
+      <section class="data-region" id="projects-region" aria-live="polite" aria-busy="false" data-state="populated">
+        <!-- 1. LOADING SKELETON -->
+        <div class="skeleton-list" id="view-loading" hidden aria-label="Loading projects">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+
+        <!-- 2. POPULATED DATA -->
+        <ul class="project-list" id="view-populated">
+          <li class="project-row" data-name="Design Token Compiler">
+            <div>
+              <strong>Design Token Compiler</strong>
+              <div style="font-size:0.82rem; color:var(--ink-muted);">Updated 14 minutes ago · 12 contributors</div>
+            </div>
+            <span class="pill-ok">Healthy</span>
+          </li>
+          <li class="project-row" data-name="Accessibility CI Runner">
+            <div>
+              <strong>Accessibility CI Runner</strong>
+              <div style="font-size:0.82rem; color:var(--ink-muted);">Updated 2 hours ago · 8 contributors</div>
+            </div>
+            <span class="pill-ok">Healthy</span>
+          </li>
+          <li class="project-row" data-name="Edge Telemetry Gateway">
+            <div>
+              <strong>Edge Telemetry Gateway</strong>
+              <div style="font-size:0.82rem; color:var(--ink-muted);">Updated yesterday · 5 contributors</div>
+            </div>
+            <span class="pill-ok">Healthy</span>
+          </li>
+        </ul>
+
+        <!-- 3A. EMPTY STATE — FILTER NO-RESULTS -->
+        <div class="state-card" id="view-empty-filtered" hidden>
+          <h3>No matching projects</h3>
+          <p>No projects matched <strong id="empty-query-label">"active filter"</strong>. Try clearing your filter or broadening your search terms.</p>
+          <button type="button" class="action-btn action-btn--secondary" id="btn-clear-filter">Clear filters</button>
+        </div>
+
+        <!-- 3B. EMPTY STATE — FIRST-TIME ONBOARDING -->
+        <div class="state-card" id="view-empty-onboarding" hidden>
+          <h3>Create your first project</h3>
+          <p>Projects organize your design tokens, automated accessibility checks, and deployment environments in one place.</p>
+          <button type="button" class="action-btn" id="btn-create-sample">+ Create sample project</button>
+        </div>
+
+        <!-- 4. ERROR STATE — NON-COLOR CUES + REASSURANCE + RETRY -->
+        <div class="state-card state-card--error" id="view-error" hidden>
+          <h3>⚠ Could not load projects</h3>
+          <p>Network connection interrupted while reaching the API gateway. Your local changes are safe.</p>
+          <button type="button" class="action-btn" id="btn-retry">Retry request</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const log = document.getElementById('event-log');
+
+      // Toolbar toggles
+      const themeBtn = document.getElementById('btn-theme');
+      themeBtn.addEventListener('click', function () {
+        const dark = root.getAttribute('data-theme') !== 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        themeBtn.setAttribute('aria-pressed', String(dark));
+        themeBtn.textContent = 'Dark Mode: ' + (dark ? 'On' : 'Off');
+      });
+
+      const touchBtn = document.getElementById('btn-touch-sim');
+      touchBtn.addEventListener('click', function () {
+        const touch = touchBtn.getAttribute('aria-pressed') !== 'true';
+        touchBtn.setAttribute('aria-pressed', String(touch));
+        touchBtn.textContent = 'Simulate Touch (No Hover): ' + (touch ? 'On' : 'Off');
+        document.body.classList.toggle('simulate-touch', touch);
+      });
+
+      const motionBtn = document.getElementById('btn-motion');
+      motionBtn.addEventListener('click', function () {
+        const red = motionBtn.getAttribute('aria-pressed') !== 'true';
+        motionBtn.setAttribute('aria-pressed', String(red));
+        motionBtn.textContent = 'Reduced Motion: ' + (red ? 'On' : 'Off');
+        document.body.classList.toggle('reduced-motion', red);
+      });
+
+      // Specimen B: In-flight Save button with duplicate-submit guard
+      const saveBtn = document.getElementById('btn-save');
+      const saveLabel = saveBtn.querySelector('.action-btn__label');
+      const blockedEl = document.getElementById('blocked-count');
+      let blockedCount = 0;
+
+      saveBtn.addEventListener('click', function () {
+        if (saveBtn.getAttribute('aria-busy') === 'true') {
+          blockedCount += 1;
+          blockedEl.textContent = String(blockedCount);
+          log.textContent = 'Blocked duplicate click #' + blockedCount + ' while aria-busy="true"!';
+          return;
+        }
+        saveBtn.setAttribute('aria-busy', 'true');
+        saveLabel.textContent = 'Saving…';
+        log.textContent = 'Saving changes (aria-busy="true") — try clicking again quickly to test duplicate lock…';
+
+        setTimeout(function () {
+          saveBtn.setAttribute('aria-busy', 'false');
+          saveLabel.textContent = 'Saved ✓';
+          log.textContent = 'Changes saved cleanly. Button returned to aria-busy="false".';
+          setTimeout(function () { saveLabel.textContent = 'Save changes'; }, 1400);
+        }, 1500);
+      });
+
+      // Specimen C: Focus-discoverable aria-disabled="true"
+      const chkPrereq = document.getElementById('chk-prereq');
+      const deployBtn = document.getElementById('btn-deploy');
+      const deployReason = document.getElementById('deploy-reason');
+
+      chkPrereq.addEventListener('change', function () {
+        const enabled = chkPrereq.checked;
+        deployBtn.setAttribute('aria-disabled', String(!enabled));
+        deployReason.textContent = enabled
+          ? 'Ready: deployment prerequisites satisfied.'
+          : 'Blocked: check the confirmation box above to enable deployment (stays keyboard-focusable!).';
+      });
+
+      deployBtn.addEventListener('click', function (e) {
+        if (deployBtn.getAttribute('aria-disabled') === 'true') {
+          e.preventDefault();
+          log.textContent = 'Deploy blocked (aria-disabled="true"): button remained focusable so screen reader announced #deploy-reason.';
+          return;
+        }
+        log.textContent = 'Deployment triggered successfully!';
+      });
+
+      // Part 2: Finite Data-Lifecycle State Machine
+      const region = document.getElementById('projects-region');
+      const alertNode = document.getElementById('error-live-alert');
+      const views = {
+        loading: document.getElementById('view-loading'),
+        populated: document.getElementById('view-populated'),
+        'empty-filtered': document.getElementById('view-empty-filtered'),
+        'empty-onboarding': document.getElementById('view-empty-onboarding'),
+        error: document.getElementById('view-error')
+      };
+      const stateButtons = document.querySelectorAll('[data-sim-state]');
+      const searchInput = document.getElementById('project-search');
+
+      function setRegionState(nextState) {
+        region.setAttribute('aria-busy', String(nextState === 'loading'));
+        region.setAttribute('data-state', nextState);
+        Object.keys(views).forEach(function (k) {
+          views[k].hidden = k !== nextState;
+        });
+        stateButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-sim-state') === nextState));
+        });
+        alertNode.textContent = '';
+        if (nextState === 'error') {
+          alertNode.textContent = 'Alert: Failed to fetch project list. Use Retry request below.';
+        }
+        log.textContent = 'Data region transitioned to "' + nextState + '" (aria-busy="' + (nextState === 'loading') + '").';
+      }
+
+      stateButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setRegionState(btn.getAttribute('data-sim-state'));
+        });
+      });
+
+      // Live search filter triggers Empty (No Match) vs Populated naturally
+      searchInput.addEventListener('input', function () {
+        const q = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+        views.populated.querySelectorAll('.project-row').forEach(function (row) {
+          const match = !q || row.getAttribute('data-name').toLowerCase().includes(q);
+          row.hidden = !match;
+          if (match) visible += 1;
+        });
+        if (visible === 0) {
+          document.getElementById('empty-query-label').textContent = '"' + searchInput.value.trim() + '"';
+          setRegionState('empty-filtered');
+        } else {
+          setRegionState('populated');
+        }
+      });
+
+      document.getElementById('btn-clear-filter').addEventListener('click', function () {
+        searchInput.value = '';
+        views.populated.querySelectorAll('.project-row').forEach(function (r) { r.hidden = false; });
+        setRegionState('populated');
+        searchInput.focus();
+      });
+
+      document.getElementById('btn-create-sample').addEventListener('click', function () {
+        setRegionState('loading');
+        setTimeout(function () { setRegionState('populated'); }, 650);
+      });
+
+      document.getElementById('btn-retry').addEventListener('click', function () {
+        setRegionState('loading');
+        setTimeout(function () { setRegionState('populated'); }, 750);
+      });
+    })();
+  </script>
+</body>
+</html>

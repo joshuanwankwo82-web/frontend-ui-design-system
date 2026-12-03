@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Systems, DTCG Token Compiler &amp; Figma-to-Code Handoff Workbench</title>
+<style id="base-tokens">
+  /* ==========================================================================
+     1. COMPILED DTCG 2025.10 DESIGN TOKENS (PRIMITIVE -> SEMANTIC TIERS)
+     ========================================================================== */
+  :root {
+    color-scheme: light;
+    --color-neutral-0: #ffffff;
+    --color-neutral-50: #f8fafc;
+    --color-neutral-100: #f1f5f9;
+    --color-neutral-300: #cbd5e1;
+    --color-neutral-500: #64748b;
+    --color-neutral-600: #475569;
+    --color-neutral-800: #1e293b;
+    --color-neutral-900: #0f172a;
+    --color-neutral-950: #020617;
+
+    --color-brand-400: #60a5fa;
+    --color-brand-500: #3b82f6;
+    --color-brand-600: #2563eb;
+    --color-brand-700: #1d4ed8;
+    --color-brand-800: #1e40af;
+    --color-status-red700: #b91c1c;
+    --color-status-green700: #15803d;
+
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --duration-press: 90ms;
+    --duration-micro: 150ms;
+
+    /* Tier 2 Semantic Aliases (Light) */
+    --color-brand-primary: var(--color-brand-700);
+    --color-brand-primary-hover: var(--color-brand-800);
+    --color-surface-canvas: var(--color-neutral-50);
+    --color-surface-raised: var(--color-neutral-0);
+    --color-surface-subtle: var(--color-neutral-100);
+    --color-text-primary: var(--color-neutral-900);
+    --color-text-muted: var(--color-neutral-600);
+    --color-text-on-brand: var(--color-neutral-0);
+    --color-border-subtle: var(--color-neutral-300);
+    --color-border-control: var(--color-neutral-500);
+    --color-border-focus: var(--color-brand-primary);
+    --color-status-danger: var(--color-status-red700);
+    --color-status-success: var(--color-status-green700);
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-brand-primary: var(--color-brand-600);
+    --color-brand-primary-hover: var(--color-brand-500);
+    --color-surface-canvas: var(--color-neutral-950);
+    --color-surface-raised: var(--color-neutral-900);
+    --color-surface-subtle: var(--color-neutral-800);
+    --color-text-primary: var(--color-neutral-50);
+    --color-text-muted: var(--color-neutral-300);
+    --color-text-on-brand: var(--color-neutral-0);
+    --color-border-subtle: var(--color-neutral-800);
+    --color-border-control: var(--color-neutral-300);
+    --color-border-focus: var(--color-brand-400);
+  }
+</style>
+<style id="live-compiled-tokens"></style>
+<style>
+  /* ==========================================================================
+     2. WORKBENCH SHELL & TOKEN-BACKED COMPONENT PRIMITIVES
+     ========================================================================== */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    background: var(--color-surface-canvas);
+    color: var(--color-text-primary);
+  }
+
+  code, pre, textarea {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  code {
+    font-size: 0.83em;
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--color-surface-raised);
+    border-block-end: 1px solid var(--color-border-subtle);
+    padding: 0.75rem clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .topbar__inner {
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .shell {
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    padding: 1.5rem clamp(1rem, 2.5vw, 2rem) 4rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .panel {
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-brand-primary);
+  }
+
+  .grid-two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.15rem;
+  }
+
+  /* Tier 3 Token-Backed Button Component */
+  .ds-btn {
+    --_bg: var(--color-brand-primary);
+    --_bg-hover: var(--color-brand-primary-hover);
+    --_fg: var(--color-text-on-brand);
+    --_border: var(--color-brand-primary);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    padding-inline: var(--space-4);
+    border: 1.5px solid var(--_border);
+    border-radius: var(--radius-md);
+    background: var(--_bg);
+    color: var(--_fg);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-micro) ease-out,
+      border-color var(--duration-micro) ease-out,
+      transform var(--duration-press) ease-out;
+  }
+
+  .ds-btn[data-variant="secondary"] {
+    --_bg: var(--color-surface-raised);
+    --_bg-hover: var(--color-surface-subtle);
+    --_fg: var(--color-text-primary);
+    --_border: var(--color-border-control);
+  }
+
+  .ds-btn[data-variant="danger"] {
+    --_bg: var(--color-status-danger);
+    --_bg-hover: var(--color-status-danger);
+    --_fg: var(--color-text-on-brand);
+    --_border: var(--color-status-danger);
+  }
+
+  .ds-btn[data-size="sm"] {
+    padding-inline: var(--space-3);
+    font-size: 0.85rem;
+  }
+
+  .ds-btn[aria-pressed="true"] {
+    --_bg: var(--color-brand-primary);
+    --_fg: var(--color-text-on-brand);
+    --_border: var(--color-brand-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ds-btn:not(:disabled):hover { background: var(--_bg-hover); }
+  }
+
+  .ds-btn:not(:disabled):active { transform: scale(0.98); }
+
+  .ds-btn:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-surface-raised);
+  }
+
+  .ds-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* ==========================================================================
+     3. DTCG COMPILER EDITOR, CODE CONNECT PREVIEW & SEMVER GATE
+     ========================================================================== */
+  .code-editor,
+  .code-output {
+    inline-size: 100%;
+    min-block-size: 15.5rem;
+    padding: 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--color-border-control);
+    background: var(--color-surface-canvas);
+    color: var(--color-text-primary);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    margin: 0;
+    overflow: auto;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    border: 1.5px solid var(--color-status-success);
+    color: var(--color-text-primary);
+    background: var(--color-surface-subtle);
+  }
+
+  .status-pill--error {
+    border-color: var(--color-status-danger);
+    color: var(--color-status-danger);
+  }
+
+  .stage-box {
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--color-border-control);
+    background: var(--color-surface-canvas);
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+  }
+
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  select {
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--color-border-control);
+    background: var(--color-surface-raised);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .check-list {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-canvas);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .check-item input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--color-brand-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-btn { transition-duration: 0.01ms !important; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <strong>Layer 6 · Design Systems, DTCG Tokens &amp; Handoff Workbench</strong>
+      <div class="control-row">
+        <button type="button" class="ds-btn" data-variant="secondary" id="btn-rebrand">
+          Test Teal Brand Swap (#0f766e)
+        </button>
+        <button type="button" class="ds-btn" data-variant="secondary" id="btn-theme" aria-pressed="false">
+          Mode: Light
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- SECTION 1: LIVE DTCG 2025.10 JSON -> CSS CUSTOM PROPERTY COMPILER -->
+    <section class="panel" aria-labelledby="compiler-title">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <div>
+          <span class="eyebrow">Pillar 1 · W3C Design Tokens Format (DTCG 2025.10) Pipeline</span>
+          <h1 id="compiler-title" style="margin:0.2rem 0 0; font-size:clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);">
+            Live 3-Tier DTCG JSON Validator &amp; CSS Custom Property Compiler
+          </h1>
+        </div>
+        <span class="status-pill" id="compiler-status" role="status" aria-live="polite">
+          ✓ Valid DTCG 2025.10 · 0 circular or dangling aliases
+        </span>
+      </div>
+
+      <div class="grid-two">
+        <div style="display:grid; gap:0.55rem;">
+          <label for="dtcg-input" style="font-weight:600; font-size:0.9rem;">
+            Source of Truth (`tokens.json` — edit `$value` or `{alias}` &amp; compile):
+          </label>
+          <textarea id="dtcg-input" class="code-editor" spellcheck="false">{
+  "color": {
+    "$type": "color",
+    "brand": {
+      "700": { "$value": "#1d4ed8", "$description": "Primitive brand blue" },
+      "primary": {
+        "$value": "{color.brand.700}",
+        "$description": "Semantic primary action & focus accent"
+      }
+    },
+    "neutral": {
+      "0": { "$value": "#ffffff" },
+      "900": { "$value": "#0f172a" }
+    },
+    "surface": {
+      "raised": {
+        "$value": "{color.neutral.0}",
+        "$description": "Semantic card & popover surface"
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "md": { "$value": "0.5rem" }
+  }
+}</textarea>
+          <div class="control-row">
+            <button type="button" class="ds-btn" id="btn-compile">Compile &amp; Apply CSS Tokens</button>
+            <button type="button" class="ds-btn" data-variant="secondary" id="btn-test-cycle">
+              Simulate Circular Alias Error
+            </button>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:0.55rem;">
+          <strong style="font-size:0.9rem;">Compiled CSS Output (`generated/tokens.css`):</strong>
+          <pre class="code-output" id="css-output"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FIGMA VARIABLES + CODE CONNECT <-> COMPONENT PARITY -->
+    <section class="panel" aria-labelledby="connect-title">
+      <div>
+        <span class="eyebrow">Pillar 2 · Component Library Parity (Figma Variants ↔ Code Connect ↔ MCP)</span>
+        <h2 id="connect-title" style="margin:0.2rem 0 0; font-size:1.25rem;">
+          1:1 Variant, Token &amp; Code Connect Inspector (`Button.figma.ts`)
+        </h2>
+      </div>
+
+      <div class="grid-two">
+        <div style="display:grid; gap:1rem; align-content:start;">
+          <div class="control-row">
+            <label style="display:grid; gap:0.25rem; font-size:0.85rem; font-weight:600;">
+              Figma Variant
+              <select id="sel-variant">
+                <option value="primary">Primary</option>
+                <option value="secondary">Secondary</option>
+                <option value="danger">Danger</option>
+              </select>
+            </label>
+
+            <label style="display:grid; gap:0.25rem; font-size:0.85rem; font-weight:600;">
+              Figma Size
+              <select id="sel-size">
+                <option value="md">Medium (md)</option>
+                <option value="sm">Small (sm)</option>
+              </select>
+            </label>
+
+            <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.9rem; font-weight:600; padding-block-start:1.25rem; cursor:pointer;">
+              <input type="checkbox" id="chk-disabled" style="inline-size:1.2rem; block-size:1.2rem;">
+              Disabled
+            </label>
+          </div>
+
+          <div class="stage-box">
+            <button type="button" class="ds-btn" id="preview-btn" data-variant="primary" data-size="md">
+              Publish Release v2.4.0
+            </button>
+            <span style="font-size:0.8rem; color:var(--color-text-muted);" id="bound-tokens-label">
+              Bound semantic tokens: <code>--color-brand-primary</code> · <code>--color-text-on-brand</code> · <code>--radius-md</code>
+            </span>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:0.5rem;">
+          <strong style="font-size:0.9rem;">Dev Mode / Figma MCP Code Connect Output:</strong>
+          <pre class="code-output" id="connect-output" style="min-block-size:10.5rem;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SEMVER IMPACT CALCULATOR & HANDOFF GATE -->
+    <section class="panel" aria-labelledby="gov-title">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <div>
+          <span class="eyebrow">Pillar 3 · SemVer 2.0.0 Governance &amp; Design-to-Code Handoff Gate</span>
+          <h2 id="gov-title" style="margin:0.2rem 0 0; font-size:1.25rem;">
+            Release Version Classifier &amp; Cross-Layer Handoff Readiness Checklist
+          </h2>
+        </div>
+        <span class="status-pill" id="semver-badge">Recommended Bump: 2.4.0 → 2.4.1 (PATCH)</span>
+      </div>
+
+      <div class="grid-two">
+        <div class="check-list" role="group" aria-label="Change impact selector">
+          <strong style="font-size:0.9rem;">What changed in this Design System PR?</strong>
+          <label class="check-item">
+            <input type="checkbox" data-bump="major">
+            Renamed/deleted a semantic token or changed required component prop/ARIA contract (Breaking)
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-bump="minor">
+            Added a new semantic token, component variant, or marked an old token <code>$deprecated</code>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-bump="patch" checked>
+            Adjusted primitive contrast value or fixed focus/reduced-motion bug without API change
+          </label>
+        </div>
+
+        <div class="check-list" role="group" aria-label="Handoff QA checklist">
+          <strong style="font-size:0.9rem;" id="gate-heading">Handoff Gate (3/4 Verified):</strong>
+          <label class="check-item">
+            <input type="checkbox" class="gate-chk" checked>
+            Full token coverage exported (color, spacing, radius, type, shadow, duration—zero magic px/hex)
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="gate-chk" checked>
+            All 8 interactive states specified (default, hover, focus-visible, active, disabled, loading, empty, error)
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="gate-chk" checked>
+            WCAG 2.2 AA verified (4.5:1 text, 3:1 control borders, 44px comfortable tap target, Esc/Tab order)
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="gate-chk">
+            Code Connect (`*.figma.ts`) &amp; Storybook `autodocs` stories synced for AI agents and engineers
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const dtcgInput = document.getElementById('dtcg-input');
+      const cssOutput = document.getElementById('css-output');
+      const liveStyle = document.getElementById('live-compiled-tokens');
+      const compilerStatus = document.getElementById('compiler-status');
+      const defaultJson = dtcgInput.value;
+
+      function toKebab(s) {
+        return s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+      }
+
+      function pathToVar(dotPath) {
+        return '--' + dotPath.split('.').map(toKebab).join('-');
+      }
+
+      function flattenDtcg(obj, prefix, inheritedType, map) {
+        const curType = obj.$type || inheritedType;
+        Object.keys(obj).forEach(function (k) {
+          if (k.charAt(0) === '$') return;
+          const val = obj[k];
+          const next = prefix.concat(k);
+          if (val && typeof val === 'object' && '$value' in val) {
+            const type = val.$type || curType;
+            if (!type) throw new Error('Missing $type on "' + next.join('.') + '"');
+            map.set(next.join('.'), {
+              path: next.join('.'),
+              cssVar: pathToVar(next.join('.')),
+              value: String(val.$value),
+              desc: val.$description || ''
+            });
+          } else if (val && typeof val === 'object') {
+            flattenDtcg(val, next, curType, map);
+          }
+        });
+        return map;
+      }
+
+      function compileDtcg(applyToPage) {
+        try {
+          const parsed = JSON.parse(dtcgInput.value);
+          const flat = flattenDtcg(parsed, [], null, new Map());
+          const aliasRe = /^\{([a-zA-Z0-9_.-]+)\}$/;
+
+          function checkCycle(p, seen) {
+            if (seen.has(p)) {
+              throw new Error('Circular alias: ' + Array.from(seen).concat(p).join(' -> '));
+            }
+            const item = flat.get(p);
+            if (!item) {
+              throw new Error('Dangling alias "{' + p + '}" not found in token set');
+            }
+            const m = item.value.match(aliasRe);
+            if (m) {
+              const nextSeen = new Set(seen);
+              nextSeen.add(p);
+              checkCycle(m[1], nextSeen);
+            }
+          }
+
+          const lines = [':root {'];
+          flat.forEach(function (item) {
+            checkCycle(item.path, new Set());
+            const m = item.value.match(aliasRe);
+            const cssVal = m ? 'var(' + pathToVar(m[1]) + ')' : item.value;
+            const comment = item.desc ? ' /* ' + item.desc + ' */' : '';
+            lines.push('  ' + item.cssVar + ': ' + cssVal + ';' + comment);
+          });
+          lines.push('}');
+
+          const cssText = lines.join('\n');
+          cssOutput.textContent = cssText;
+          if (applyToPage && root.getAttribute('data-theme') !== 'dark') {
+            liveStyle.textContent = cssText;
+          }
+          compilerStatus.className = 'status-pill';
+          compilerStatus.textContent = '✓ Compiled ' + flat.size + ' DTCG tokens cleanly';
+        } catch (err) {
+          compilerStatus.className = 'status-pill status-pill--error';
+          compilerStatus.textContent = '✕ ' + err.message;
+        }
+      }
+
+      document.getElementById('btn-compile').addEventListener('click', function () {
+        compileDtcg(true);
+      });
+
+      document.getElementById('btn-test-cycle').addEventListener('click', function () {
+        dtcgInput.value = JSON.stringify({
+          color: {
+            $type: 'color',
+            brand: {
+              a: { $value: '{color.brand.b}' },
+              b: { $value: '{color.brand.a}' }
+            }
+          }
+        }, null, 2);
+        compileDtcg(false);
+      });
+
+      let tealSwapped = false;
+      const rebrandBtn = document.getElementById('btn-rebrand');
+      rebrandBtn.addEventListener('click', function () {
+        tealSwapped = !tealSwapped;
+        dtcgInput.value = tealSwapped
+          ? defaultJson.replace('#1d4ed8', '#0f766e')
+          : defaultJson;
+        rebrandBtn.textContent = tealSwapped
+          ? 'Restore Blue Brand (#1d4ed8)'
+          : 'Test Teal Brand Swap (#0f766e)';
+        compileDtcg(true);
+      });
+
+      // Theme mode switcher
+      const themeBtn = document.getElementById('btn-theme');
+      themeBtn.addEventListener('click', function () {
+        const dark = root.getAttribute('data-theme') !== 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        themeBtn.setAttribute('aria-pressed', String(dark));
+        themeBtn.textContent = 'Mode: ' + (dark ? 'Dark' : 'Light');
+        if (dark) {
+          liveStyle.textContent = '';
+        } else {
+          compileDtcg(true);
+        }
+      });
+
+      // Code Connect & Component Prop Explorer
+      const selVariant = document.getElementById('sel-variant');
+      const selSize = document.getElementById('sel-size');
+      const chkDisabled = document.getElementById('chk-disabled');
+      const previewBtn = document.getElementById('preview-btn');
+      const connectOut = document.getElementById('connect-output');
+      const boundLabel = document.getElementById('bound-tokens-label');
+
+      function syncConnect() {
+        const v = selVariant.value;
+        const s = selSize.value;
+        const d = chkDisabled.checked;
+        previewBtn.setAttribute('data-variant', v);
+        previewBtn.setAttribute('data-size', s);
+        previewBtn.disabled = d;
+
+        const tokenMap = {
+          primary: '--color-brand-primary · --color-text-on-brand',
+          secondary: '--color-surface-raised · --color-border-control',
+          danger: '--color-status-danger · --color-text-on-brand'
+        };
+        boundLabel.innerHTML = 'Bound semantic tokens: <code>' + tokenMap[v] + '</code> · <code>--radius-md</code>';
+
+        connectOut.textContent = [
+          'import "@design-system/tokens/generated/tokens.css";',
+          'import { Button } from "@design-system/components/Button";',
+          '',
+          '<Button',
+          '  variant="' + v + '"',
+          '  size="' + s + '"' + (d ? '\n  disabled' : ''),
+          '>',
+          '  Publish Release v2.4.0',
+          '</Button>'
+        ].join('\n');
+      }
+
+      selVariant.addEventListener('change', syncConnect);
+      selSize.addEventListener('change', syncConnect);
+      chkDisabled.addEventListener('change', syncConnect);
+
+      // SemVer Impact Calculator & Handoff Gate
+      const bumpInputs = Array.from(document.querySelectorAll('[data-bump]'));
+      const semverBadge = document.getElementById('semver-badge');
+      function calcSemver() {
+        const hasMajor = bumpInputs.some(function (i) { return i.checked && i.dataset.bump === 'major'; });
+        const hasMinor = bumpInputs.some(function (i) { return i.checked && i.dataset.bump === 'minor'; });
+        if (hasMajor) {
+          semverBadge.textContent = 'Recommended Bump: 2.4.0 → 3.0.0 (MAJOR + Migration Codemod)';
+        } else if (hasMinor) {
+          semverBadge.textContent = 'Recommended Bump: 2.4.0 → 2.5.0 (MINOR)';
+        } else {
+          semverBadge.textContent = 'Recommended Bump: 2.4.0 → 2.4.1 (PATCH)';
+        }
+      }
+      bumpInputs.forEach(function (i) { i.addEventListener('change', calcSemver); });
+
+      const gateChks = Array.from(document.querySelectorAll('.gate-chk'));
+      const gateHeading = document.getElementById('gate-heading');
+      function updateGate() {
+        const done = gateChks.filter(function (c) { return c.checked; }).length;
+        gateHeading.textContent = 'Handoff Gate (' + done + '/' + gateChks.length + (done === gateChks.length ? ' Ready to Merge ✓):' : ' Verified):');
+      }
+      gateChks.forEach(function (c) { c.addEventListener('change', updateGate); });
+
+      compileDtcg(true);
+      syncConnect();
+    })();
+  </script>
+</body>
+</html>

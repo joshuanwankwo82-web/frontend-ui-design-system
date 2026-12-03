@@ -1,0 +1,56 @@
+/* src/styles/components/status-alerts.css
+ * Pattern C: Semantic Status Trios (Success, Warning, Error, Info).
+ * Enforces WCAG 1.4.1 non-color redundancy via distinct border geometry, icons, and labels.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    border-inline-start-width: 4px; /* Structural redundancy even in monochrome */
+    font-size: 0.9375rem;
+  }
+
+  .alert__icon {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-block-start: 0.1rem;
+  }
+
+  .alert__title {
+    font-weight: 700;
+    margin-inline-end: 0.35rem;
+  }
+
+  .alert--success {
+    background-color: var(--status-success-bg);
+    border-color: var(--status-success-border);
+    color: var(--status-success-fg);
+  }
+
+  .alert--warning {
+    background-color: var(--status-warning-bg);
+    border-color: var(--status-warning-border);
+    border-inline-start-style: dashed; /* Extra shape cue distinguishing warning from error */
+    color: var(--status-warning-fg);
+  }
+
+  .alert--error {
+    background-color: var(--status-error-bg);
+    border-color: var(--status-error-border);
+    border-inline-start-width: 6px;
+    color: var(--status-error-fg);
+  }
+
+  .alert--info {
+    background-color: var(--status-info-bg);
+    border-color: var(--status-info-border);
+    color: var(--status-info-fg);
+  }
+}

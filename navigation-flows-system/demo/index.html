@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigation &amp; Flows System — Interactive Production Demo</title>
+<style>
+  /* ==========================================================================
+     1. NAVIGATION & WAYFINDING TOKENS
+     ========================================================================== */
+  :root {
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --nav-height: 4rem;
+    --sidebar-width: 15.5rem;
+    --target-min: 2.75rem; /* >= 44px touch target */
+    --focus-ring: 2px solid #1d4ed8;
+    --focus-offset: 2px;
+
+    --z-sticky-nav: 20;
+    --z-drawer: 40;
+    --z-skip-link: 60;
+
+    --surface-page: #ffffff;
+    --surface-subtle: #f8fafc;
+    --surface-elevated: #f1f5f9;
+    --surface-active: #eff6ff;
+    --border-subtle: #e2e8f0;
+    --border-strong: #94a3b8;
+    --ink-primary: #0f172a;
+    --ink-secondary: #475569;
+    --ink-separator: #64748b;
+    --accent-primary: #1d4ed8;
+    --accent-hover: #1e40af;
+    --ink-on-accent: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    background: var(--surface-page);
+    color: var(--ink-primary);
+  }
+
+  h1, h2, h3 { margin: 0; line-height: 1.25; }
+  p { margin: 0; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--surface-elevated);
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+  }
+
+  /* ==========================================================================
+     2. SKIP LINK (WCAG 2.2 SC 2.4.1 Bypass Blocks)
+     ========================================================================== */
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: var(--z-skip-link);
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-220%);
+    transition: transform 140ms ease;
+  }
+
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    outline: 3px solid var(--ink-primary);
+    outline-offset: 2px;
+  }
+
+  /* ==========================================================================
+     3. SIMULATED BROWSER URL & HISTORY BAR (Shows Deterministic Paths)
+     ========================================================================== */
+  .browser-chrome {
+    background: var(--surface-subtle);
+    border-block-end: 1px solid var(--border-subtle);
+    padding: 0.5rem clamp(1rem, 2.5vw, 2rem);
+    font-size: 0.8125rem;
+  }
+
+  .browser-chrome__inner {
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .history-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex: 1 1 20rem;
+  }
+
+  .chrome-btn {
+    min-block-size: 2.25rem;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.375rem;
+    background: var(--surface-page);
+    color: var(--ink-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chrome-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .chrome-btn:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .url-readout {
+    flex: 1;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-page);
+    font-family: var(--font-mono);
+    color: var(--ink-primary);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .inspector-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--surface-active);
+    color: var(--accent-primary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* ==========================================================================
+     4. PATTERN A — GLOBAL NAVIGATION MASTHEAD & MOBILE DISCLOSURE
+     ========================================================================== */
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky-nav);
+    min-block-size: var(--nav-height);
+    background: var(--surface-page);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .global-nav {
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    min-block-size: var(--nav-height);
+    padding-inline: clamp(1rem, 2.5vw, 2rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: relative;
+  }
+
+  .brand {
+    font-weight: 800;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+    text-decoration: none;
+  }
+
+  .brand span { color: var(--accent-primary); }
+
+  .global-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .global-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding-inline: 0.85rem;
+    border-radius: 0.5rem;
+    color: var(--ink-secondary);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .global-nav__link:hover {
+    color: var(--ink-primary);
+    background: var(--surface-subtle);
+  }
+
+  .global-nav__link[aria-current="page"],
+  .global-nav__link[data-active-section="true"] {
+    color: var(--accent-primary);
+    background: var(--surface-active);
+    font-weight: 600;
+  }
+
+  .global-nav__link:focus-visible,
+  .mobile-menu-toggle:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .mobile-menu-toggle {
+    display: none;
+    min-block-size: var(--target-min);
+    padding-inline: 0.875rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    background: var(--surface-page);
+    color: var(--ink-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (max-width: 52rem) {
+    .mobile-menu-toggle { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .global-nav__list {
+      display: none;
+      position: absolute;
+      inset-block-start: var(--nav-height);
+      inset-inline: 0;
+      z-index: var(--z-drawer);
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0.75rem 1rem 1rem;
+      background: var(--surface-page);
+      border-block-end: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 24px rgb(15 23 42 / 0.08);
+    }
+    .global-nav__list[data-open="true"] { display: flex; }
+  }
+
+  /* ==========================================================================
+     5. APP SHELL: LOCAL SIDEBAR (Pattern B) + MAIN WORKSPACE
+     ========================================================================== */
+  .app-shell {
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    padding: 1.5rem clamp(1rem, 2.5vw, 2rem) 3rem;
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 52rem) {
+    .app-shell { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .local-nav {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    padding: 1rem;
+  }
+
+  .local-nav__heading {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    margin: 0 0 0.625rem;
+    padding-inline: 0.625rem;
+  }
+
+  .local-nav__list {
+    display: grid;
+    gap: 0.2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .local-nav__link {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.5rem;
+    padding: 0.45rem 0.65rem;
+    border-inline-start: 3px solid transparent;
+    border-radius: 0 0.5rem 0.5rem 0;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-size: 0.9375rem;
+  }
+
+  .local-nav__link:hover {
+    color: var(--ink-primary);
+    background: var(--surface-page);
+  }
+
+  .local-nav__link[aria-current="page"] {
+    border-inline-start-color: var(--accent-primary);
+    background: var(--surface-active);
+    color: var(--accent-primary);
+    font-weight: 600;
+  }
+
+  .local-nav__link:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* ==========================================================================
+     6. PATTERN C — BREADCRUMB TRAIL (<nav aria-label="Breadcrumb"> + <ol>)
+     ========================================================================== */
+  .breadcrumb {
+    margin-block-end: 1rem;
+  }
+
+  .breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+
+  .breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .breadcrumb__item + .breadcrumb__item::before {
+    content: "/";
+    margin-inline-end: 0.5rem;
+    color: var(--ink-separator);
+  }
+
+  .breadcrumb__item a {
+    color: var(--ink-secondary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .breadcrumb__item a:hover { color: var(--accent-primary); }
+
+  .breadcrumb__item [aria-current="page"] {
+    font-weight: 600;
+    color: var(--ink-primary);
+    text-decoration: none;
+    pointer-events: none;
+  }
+
+  .breadcrumb__item a:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+    border-radius: 0.25rem;
+  }
+
+  /* ==========================================================================
+     7. ROUTE VIEWPORT & PATTERN D — IN-CONTEXT TABS
+     ========================================================================== */
+  .route-viewport {
+    min-block-size: 24rem;
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+    view-transition-name: main-route;
+  }
+
+  .route-head {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .route-head h1 {
+    font-size: clamp(1.65rem, 2.2vw + 1rem, 2.25rem);
+    letter-spacing: -0.02em;
+  }
+
+  .route-head h1:focus { outline: none; }
+
+  .route-head p {
+    color: var(--ink-secondary);
+    max-inline-size: 65ch;
+  }
+
+  .card-panel {
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.875rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface-page);
+    display: grid;
+    gap: 1rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    border-block-end: 1px solid var(--border-subtle);
+    overflow-x: auto;
+  }
+
+  .tabs [role="tab"] {
+    min-block-size: var(--target-min);
+    padding: 0.625rem 1rem;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .tabs [role="tab"]:hover { color: var(--ink-primary); }
+
+  .tabs [role="tab"][aria-selected="true"] {
+    border-block-end-color: var(--accent-primary);
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .tabs [role="tab"]:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -2px;
+    border-radius: 0.375rem 0.375rem 0 0;
+  }
+
+  [role="tabpanel"] {
+    padding-block-start: 0.5rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  [role="tabpanel"][hidden] { display: none; }
+
+  /* ==========================================================================
+     8. PATTERN E — MULTI-STEP FLOW (aria-current="step")
+     ========================================================================== */
+  .stepper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .stepper__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .stepper__badge {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--border-strong);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stepper__item[data-complete="true"] .stepper__badge {
+    background: var(--surface-active);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+
+  .stepper__item[aria-current="step"] {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .stepper__item[aria-current="step"] .stepper__badge {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--ink-on-accent);
+  }
+
+  .flow-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-block-start: 0.5rem;
+  }
+
+  .btn-primary {
+    min-block-size: var(--target-min);
+    padding: 0.625rem 1.15rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-secondary {
+    min-block-size: var(--target-min);
+    padding: 0.625rem 1.15rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    background: var(--surface-page);
+    color: var(--ink-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skip-link { transition: none; }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- WCAG 2.4.1 Bypass Block -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Simulated Browser History & Landmark Telemetry Bar -->
+  <div class="browser-chrome" role="region" aria-label="Simulated router and ARIA state telemetry">
+    <div class="browser-chrome__inner">
+      <div class="history-controls">
+        <button type="button" class="chrome-btn" id="btn-back" disabled aria-label="Navigate back">← Back</button>
+        <button type="button" class="chrome-btn" id="btn-forward" disabled aria-label="Navigate forward">Forward →</button>
+        <div class="url-readout" id="url-display" aria-live="polite">https://app.example.dev/ui-system/layout#tab-grid</div>
+      </div>
+      <div class="inspector-pills">
+        <span class="pill" id="pill-landmarks">Landmarks: 3 &lt;nav&gt; + 1 &lt;main&gt;</span>
+        <span class="pill" id="pill-current">aria-current="page": 3</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATTERN A: GLOBAL MASTHEAD (6 concise items + Mobile Disclosure) -->
+  <header class="site-header">
+    <nav class="global-nav" aria-label="Primary" id="primary-nav">
+      <a href="/" data-route class="brand">Design<span>OS</span></a>
+
+      <button
+        type="button"
+        class="mobile-menu-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="primary-nav-list"
+      >
+        Menu ▾
+      </button>
+
+      <ul class="global-nav__list" id="primary-nav-list" data-nav-menu data-open="false">
+        <li><a class="global-nav__link" href="/" data-route data-section="home">Home</a></li>
+        <li><a class="global-nav__link" href="/ui-system/layout" data-route data-section="ui-system">UI System</a></li>
+        <li><a class="global-nav__link" href="/components/tabs" data-route data-section="components">Components</a></li>
+        <li><a class="global-nav__link" href="/flows/onboarding" data-route data-section="flows">Flows</a></li>
+        <li><a class="global-nav__link" href="/accessibility/audit" data-route data-section="accessibility">Accessibility</a></li>
+        <li><a class="global-nav__link" href="/changelog" data-route data-section="changelog">Changelog</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- APP SHELL: LOCAL SIDEBAR (Pattern B) + MAIN LANDMARK -->
+  <div class="app-shell">
+    <aside>
+      <nav class="local-nav" aria-labelledby="local-nav-heading">
+        <h2 class="local-nav__heading" id="local-nav-heading">Section Navigation</h2>
+        <ul class="local-nav__list" id="local-nav-list"></ul>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="route-viewport" tabindex="-1">
+      <!-- PATTERN C: BREADCRUMB TRAIL -->
+      <nav aria-label="Breadcrumb" class="breadcrumb">
+        <ol class="breadcrumb__list" id="breadcrumb-list"></ol>
+      </nav>
+
+      <header class="route-head">
+        <h1 id="route-title">Layout Specifications</h1>
+        <p id="route-summary"></p>
+      </header>
+
+      <!-- PATTERN D: IN-CONTEXT WAI-ARIA TABS -->
+      <section class="card-panel" aria-label="In-context specification panels">
+        <div class="tabs" role="tablist" aria-label="Specification views" id="spec-tablist">
+          <button type="button" role="tab" aria-selected="true" aria-controls="panel-grid" id="tab-grid" tabindex="0">
+            Grid &amp; Spacing
+          </button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="panel-hierarchy" id="tab-hierarchy" tabindex="-1">
+            Visual Hierarchy
+          </button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="panel-keyboard" id="tab-keyboard" tabindex="-1">
+            Keyboard Matrix
+          </button>
+        </div>
+
+        <div role="tabpanel" id="panel-grid" aria-labelledby="tab-grid">
+          <h3>In-Context View 1: Layout &amp; Landmark Geometry</h3>
+          <p>Tabs switch panels <strong>within the same route context</strong> without tearing down the surrounding page or mutating global navigation hierarchy. Try pressing <code>ArrowRight</code>, <code>ArrowLeft</code>, <code>Home</code>, or <code>End</code> while focused on a tab above.</p>
+        </div>
+
+        <div role="tabpanel" id="panel-hierarchy" aria-labelledby="tab-hierarchy" hidden>
+          <h3>In-Context View 2: Active Scope &amp; Contrast</h3>
+          <p>Active tabs pair <code>aria-selected="true"</code> with a 2px accent indicator and <code>font-weight: 600</code> so active state never relies on color hue alone. Notice that inactive tabs carry <code>tabindex="-1"</code> so <code>Tab</code> moves directly from the active tab into the panel.</p>
+        </div>
+
+        <div role="tabpanel" id="panel-keyboard" aria-labelledby="tab-keyboard" hidden>
+          <h3>In-Context View 3: WAI-ARIA APG Key Bindings</h3>
+          <p><code>Tab</code> enters the active tab, <code>ArrowLeft/Right</code> roves across tabs, <code>Escape</code> closes mobile disclosure menus and returns focus to the trigger button, and the first <code>Tab</code> stop on the page reveals the <strong>Skip to main content</strong> link.</p>
+        </div>
+      </section>
+
+      <!-- PATTERN E: MULTI-STEP PROCESS FLOW (aria-current="step") -->
+      <section class="card-panel" aria-labelledby="stepper-heading">
+        <h2 id="stepper-heading" style="font-size: 1.15rem;">Multi-Step Flow (<code>aria-current="step"</code>)</h2>
+        <ol class="stepper" id="flow-stepper">
+          <li class="stepper__item" data-step="0" aria-current="step">
+            <span class="stepper__badge" aria-hidden="true">1</span>
+            <span>Select Architecture</span>
+          </li>
+          <li class="stepper__item" data-step="1">
+            <span class="stepper__badge" aria-hidden="true">2</span>
+            <span>Verify Landmarks</span>
+          </li>
+          <li class="stepper__item" data-step="2">
+            <span class="stepper__badge" aria-hidden="true">3</span>
+            <span>Publish Route Manifest</span>
+          </li>
+        </ol>
+        <p id="step-description" style="color: var(--ink-secondary); font-size: 0.9375rem;">
+          Step 1 of 3: Confirm semantic landmarks (<code>&lt;header&gt;</code>, labeled <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>) before wiring client transitions.
+        </p>
+        <div class="flow-actions">
+          <button type="button" class="btn-secondary" id="step-prev" disabled>Previous Step</button>
+          <button type="button" class="btn-primary" id="step-next">Continue to Step 2</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const ROUTES = {
+        '/': {
+          section: 'home',
+          sectionLabel: 'Workspace',
+          title: 'DesignOS Wayfinding Overview',
+          summary: 'Semantic landmarks, deterministic history stack, and WAI-ARIA APG keyboard navigation working together without layout shift.',
+          crumbs: [{ label: 'Home', path: '/' }],
+          siblings: [
+            { label: 'Overview', path: '/' },
+            { label: 'Quickstart Guide', path: '/quickstart' }
+          ]
+        },
+        '/quickstart': {
+          section: 'home',
+          sectionLabel: 'Workspace',
+          title: 'Quickstart Guide',
+          summary: 'Wire skip links first, label every <nav> landmark uniquely, and mark active routes with aria-current="page".',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'Quickstart Guide', path: '/quickstart' }
+          ],
+          siblings: [
+            { label: 'Overview', path: '/' },
+            { label: 'Quickstart Guide', path: '/quickstart' }
+          ]
+        },
+        '/ui-system/layout': {
+          section: 'ui-system',
+          sectionLabel: 'UI System',
+          title: 'Layout Specifications',
+          summary: 'Deep-linked subsection inside UI System. Notice how Primary nav, Section nav, and Breadcrumb all reflect your exact hierarchy.',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'UI System', path: '/ui-system' },
+            { label: 'Layout', path: '/ui-system/layout' }
+          ],
+          siblings: [
+            { label: 'UI System Index', path: '/ui-system' },
+            { label: 'Layout', path: '/ui-system/layout' },
+            { label: 'Color & Contrast', path: '/ui-system/color' },
+            { label: 'Typography Roles', path: '/ui-system/typography' }
+          ]
+        },
+        '/ui-system': {
+          section: 'ui-system',
+          sectionLabel: 'UI System',
+          title: 'UI System Architecture',
+          summary: 'Parent level for UI System tokens, layout shells, typography scales, and color contrast rules.',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'UI System', path: '/ui-system' }
+          ],
+          siblings: [
+            { label: 'UI System Index', path: '/ui-system' },
+            { label: 'Layout', path: '/ui-system/layout' },
+            { label: 'Color & Contrast', path: '/ui-system/color' },
+            { label: 'Typography Roles', path: '/ui-system/typography' }
+          ]
+        },
+        '/ui-system/color': {
+          section: 'ui-system',
+          sectionLabel: 'UI System',
+          title: 'Color & Contrast Tokens',
+          summary: 'Every interactive navigation state (default, hover, focus-visible, aria-current) verified against WCAG 2.2 AA.',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'UI System', path: '/ui-system' },
+            { label: 'Color & Contrast', path: '/ui-system/color' }
+          ],
+          siblings: [
+            { label: 'UI System Index', path: '/ui-system' },
+            { label: 'Layout', path: '/ui-system/layout' },
+            { label: 'Color & Contrast', path: '/ui-system/color' },
+            { label: 'Typography Roles', path: '/ui-system/typography' }
+          ]
+        },
+        '/ui-system/typography': {
+          section: 'ui-system',
+          sectionLabel: 'UI System',
+          title: 'Typography Roles',
+          summary: 'Concise, descriptive navigation labels at stable rem sizes prevent wrapping jitter when active weight changes.',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'UI System', path: '/ui-system' },
+            { label: 'Typography Roles', path: '/ui-system/typography' }
+          ],
+          siblings: [
+            { label: 'UI System Index', path: '/ui-system' },
+            { label: 'Layout', path: '/ui-system/layout' },
+            { label: 'Color & Contrast', path: '/ui-system/color' },
+            { label: 'Typography Roles', path: '/ui-system/typography' }
+          ]
+        },
+        '/components/tabs': {
+          section: 'components',
+          sectionLabel: 'Components',
+          title: 'Accessible Tabs & Disclosures',
+          summary: 'Roving tabindex keeps the tablist a single Tab stop while Left/Right arrows switch in-context panels.',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'Components', path: '/components/tabs' }
+          ],
+          siblings: [
+            { label: 'Tabs & Panels', path: '/components/tabs' },
+            { label: 'Breadcrumbs', path: '/components/breadcrumbs' }
+          ]
+        },
+        '/components/breadcrumbs': {
+          section: 'components',
+          sectionLabel: 'Components',
+          title: 'Breadcrumb Trails',
+          summary: 'Ordered list inside <nav aria-label="Breadcrumb"> with CSS pseudo-element separators silent to screen readers.',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'Components', path: '/components/tabs' },
+            { label: 'Breadcrumbs', path: '/components/breadcrumbs' }
+          ],
+          siblings: [
+            { label: 'Tabs & Panels', path: '/components/tabs' },
+            { label: 'Breadcrumbs', path: '/components/breadcrumbs' }
+          ]
+        },
+        '/flows/onboarding': {
+          section: 'flows',
+          sectionLabel: 'Flows',
+          title: 'Multi-Step Flows & Transitions',
+          summary: 'Step indicators expose aria-current="step" while View Transitions respect prefers-reduced-motion.',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'Flows', path: '/flows/onboarding' }
+          ],
+          siblings: [
+            { label: 'Onboarding Stepper', path: '/flows/onboarding' }
+          ]
+        },
+        '/accessibility/audit': {
+          section: 'accessibility',
+          sectionLabel: 'Accessibility',
+          title: 'Navigation Accessibility Checklist',
+          summary: 'Unique landmark labels, bypass blocks, >= 44px touch targets, Escape dismissal, and deterministic back/forward state.',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'Accessibility', path: '/accessibility/audit' }
+          ],
+          siblings: [
+            { label: 'Landmark Audit', path: '/accessibility/audit' }
+          ]
+        },
+        '/changelog': {
+          section: 'changelog',
+          sectionLabel: 'Changelog',
+          title: 'Release Changelog (v2026.12)',
+          summary: 'Added cross-document & SPA View Transition guards and mobile disclosure focus return.',
+          crumbs: [
+            { label: 'Home', path: '/' },
+            { label: 'Changelog', path: '/changelog' }
+          ],
+          siblings: [
+            { label: 'v2026.12 Release', path: '/changelog' }
+          ]
+        }
+      };
+
+      // Deterministic in-memory history stack (works identically in sandboxed iframes & full browsers)
+      const stack = [{ path: '/ui-system/layout', tabId: 'tab-grid' }];
+      let stackIndex = 0;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const localHeading = document.getElementById('local-nav-heading');
+      const localList = document.getElementById('local-nav-list');
+      const crumbList = document.getElementById('breadcrumb-list');
+      const routeTitle = document.getElementById('route-title');
+      const routeSummary = document.getElementById('route-summary');
+      const urlDisplay = document.getElementById('url-display');
+      const btnBack = document.getElementById('btn-back');
+      const btnForward = document.getElementById('btn-forward');
+      const pillCurrent = document.getElementById('pill-current');
+
+      function renderState({ focusHeading = false } = {}) {
+        const entry = stack[stackIndex];
+        const route = ROUTES[entry.path] || ROUTES['/ui-system/layout'];
+
+        const updateDom = () => {
+          routeTitle.textContent = route.title;
+          routeSummary.textContent = route.summary;
+          localHeading.textContent = route.sectionLabel;
+
+          // Render local sidebar links
+          localList.innerHTML = route.siblings.map(item => {
+            const currentAttr = item.path === entry.path ? ' aria-current="page"' : '';
+            return '<li><a class="local-nav__link" href="' + item.path + '" data-route' + currentAttr + '>' + item.label + '</a></li>';
+          }).join('');
+
+          // Render breadcrumb ordered list
+          crumbList.innerHTML = route.crumbs.map((crumb, idx) => {
+            const isLast = idx === route.crumbs.length - 1;
+            const currentAttr = isLast ? ' aria-current="page"' : '';
+            return '<li class="breadcrumb__item"><a href="' + crumb.path + '" data-route' + currentAttr + '>' + crumb.label + '</a></li>';
+          }).join('');
+
+          // Sync global nav active route & parent section scope
+          document.querySelectorAll('.global-nav__link').forEach(link => {
+            const href = link.getAttribute('href');
+            const sec = link.getAttribute('data-section');
+            if (href === entry.path) {
+              link.setAttribute('aria-current', 'page');
+              link.removeAttribute('data-active-section');
+            } else {
+              link.removeAttribute('aria-current');
+              if (sec === route.section) link.setAttribute('data-active-section', 'true');
+              else link.removeAttribute('data-active-section');
+            }
+          });
+
+          // Sync active tab
+          activateTabById(entry.tabId, { moveFocus: false, recordState: false });
+
+          // Update simulated URL & history controls
+          urlDisplay.textContent = 'https://app.example.dev' + entry.path + '#' + entry.tabId;
+          btnBack.disabled = stackIndex === 0;
+          btnForward.disabled = stackIndex >= stack.length - 1;
+          pillCurrent.textContent = 'aria-current="page": ' + document.querySelectorAll('[aria-current="page"]').length;
+
+          if (focusHeading) {
+            routeTitle.setAttribute('tabindex', '-1');
+            routeTitle.focus({ preventScroll: true });
+          }
+        };
+
+        if (document.startViewTransition && !reducedMotion.matches) {
+          document.startViewTransition(updateDom);
+        } else {
+          updateDom();
+        }
+      }
+
+      function pushRoute(path) {
+        const current = stack[stackIndex];
+        if (current.path === path) return;
+        stack.splice(stackIndex + 1);
+        stack.push({ path: path, tabId: current.tabId });
+        stackIndex = stack.length - 1;
+        closeMobileMenu();
+        renderState({ focusHeading: true });
+      }
+
+      document.addEventListener('click', function (event) {
+        const routeLink = event.target.closest('a[data-route]');
+        if (routeLink) {
+          event.preventDefault();
+          pushRoute(routeLink.getAttribute('href'));
+        }
+      });
+
+      btnBack.addEventListener('click', function () {
+        if (stackIndex > 0) {
+          stackIndex -= 1;
+          renderState({ focusHeading: true });
+        }
+      });
+
+      btnForward.addEventListener('click', function () {
+        if (stackIndex < stack.length - 1) {
+          stackIndex += 1;
+          renderState({ focusHeading: true });
+        }
+      });
+
+      // WAI-ARIA APG Tabs with roving tabindex
+      const tablist = document.getElementById('spec-tablist');
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+
+      function activateTabById(tabId, { moveFocus = true, recordState = true } = {}) {
+        const nextTab = document.getElementById(tabId) || tabs[0];
+        tabs.forEach(tab => {
+          const selected = tab === nextTab;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.setAttribute('tabindex', selected ? '0' : '-1');
+          const panel = document.getElementById(tab.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !selected;
+        });
+        if (moveFocus) nextTab.focus();
+        if (recordState) {
+          stack[stackIndex].tabId = nextTab.id;
+          urlDisplay.textContent = 'https://app.example.dev' + stack[stackIndex].path + '#' + nextTab.id;
+        }
+      }
+
+      tablist.addEventListener('click', function (event) {
+        const tab = event.target.closest('[role="tab"]');
+        if (tab) activateTabById(tab.id, { moveFocus: false, recordState: true });
+      });
+
+      tablist.addEventListener('keydown', function (event) {
+        const idx = tabs.indexOf(document.activeElement);
+        if (idx === -1) return;
+        let nextIdx = null;
+        if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIdx = 0;
+        else if (event.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx !== null) {
+          event.preventDefault();
+          activateTabById(tabs[nextIdx].id, { moveFocus: true, recordState: true });
+        }
+      });
+
+      // Mobile disclosure navigation (WAI-ARIA APG Disclosure Pattern)
+      const primaryNav = document.getElementById('primary-nav');
+      const navToggle = primaryNav.querySelector('[data-nav-toggle]');
+      const navMenu = primaryNav.querySelector('[data-nav-menu]');
+
+      function closeMobileMenu({ returnFocus = false } = {}) {
+        navToggle.setAttribute('aria-expanded', 'false');
+        navMenu.setAttribute('data-open', 'false');
+        if (returnFocus) navToggle.focus();
+      }
+
+      navToggle.addEventListener('click', function () {
+        const open = navToggle.getAttribute('aria-expanded') !== 'true';
+        navToggle.setAttribute('aria-expanded', String(open));
+        navMenu.setAttribute('data-open', String(open));
+      });
+
+      primaryNav.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+          closeMobileMenu({ returnFocus: true });
+        }
+      });
+
+      // Multi-step process flow (aria-current="step")
+      const STEP_COPY = [
+        'Step 1 of 3: Confirm semantic landmarks (<header>, labeled <nav>, <main>) before wiring client transitions.',
+        'Step 2 of 3: Verify roving tabindex on role="tablist" and CSS-only breadcrumb separators.',
+        'Step 3 of 3: All routes deep-link cleanly, Back/Forward restores exact tab state, and zero layout shift occurs.'
+      ];
+      let activeStep = 0;
+      const stepItems = Array.from(document.querySelectorAll('#flow-stepper .stepper__item'));
+      const stepDesc = document.getElementById('step-description');
+      const stepPrev = document.getElementById('step-prev');
+      const stepNext = document.getElementById('step-next');
+
+      function updateStepper() {
+        stepItems.forEach((el, idx) => {
+          if (idx === activeStep) {
+            el.setAttribute('aria-current', 'step');
+            el.removeAttribute('data-complete');
+          } else {
+            el.removeAttribute('aria-current');
+            if (idx < activeStep) el.setAttribute('data-complete', 'true');
+            else el.removeAttribute('data-complete');
+          }
+        });
+        stepDesc.textContent = STEP_COPY[activeStep];
+        stepPrev.disabled = activeStep === 0;
+        stepNext.textContent = activeStep === stepItems.length - 1 ? 'Completed ✓' : 'Continue to Step ' + (activeStep + 2);
+        stepNext.disabled = activeStep === stepItems.length - 1;
+      }
+
+      stepPrev.addEventListener('click', function () {
+        if (activeStep > 0) { activeStep -= 1; updateStepper(); }
+      });
+
+      stepNext.addEventListener('click', function () {
+        if (activeStep < stepItems.length - 1) { activeStep += 1; updateStepper(); }
+      });
+
+      renderState();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Tier 3 Token-Backed Component (`ds-button`)
+   - Consumes ONLY Tier 2 semantic custom properties from `generated/tokens.css`
+   - Zero hardcoded hex codes, magic pixel paddings, or ad-hoc durations
+   - Mirrors Figma Component Variants (`variant`, `size`, `disabled`, `loading`)
+   ========================================================================== */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .ds-btn {
+    /* Component-scoped aliases bound strictly to semantic tokens */
+    --_btn-bg: var(--color-brand-primary);
+    --_btn-bg-hover: var(--color-brand-primary-hover);
+    --_btn-fg: var(--color-text-on-brand);
+    --_btn-border: var(--color-brand-primary);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: 2.75rem; /* 44px comfortable touch target */
+    min-inline-size: 2.75rem;
+    padding-inline: var(--space-4);
+    border: 1.5px solid var(--_btn-border);
+    border-radius: var(--radius-md);
+    background: var(--_btn-bg);
+    color: var(--_btn-fg);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-micro) ease-out,
+      border-color var(--duration-micro) ease-out,
+      transform var(--duration-press) ease-out;
+  }
+
+  .ds-btn[data-variant="secondary"] {
+    --_btn-bg: var(--color-surface-raised);
+    --_btn-bg-hover: var(--color-surface-subtle);
+    --_btn-fg: var(--color-text-primary);
+    --_btn-border: var(--color-border-control);
+  }
+
+  .ds-btn[data-variant="danger"] {
+    --_btn-bg: var(--color-status-danger);
+    --_btn-bg-hover: var(--color-status-danger);
+    --_btn-fg: var(--color-text-on-brand);
+    --_btn-border: var(--color-status-danger);
+  }
+
+  .ds-btn[data-size="sm"] {
+    padding-inline: var(--space-3);
+    font-size: 0.875rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ds-btn:not(:disabled):not([aria-disabled="true"]):hover {
+      background: var(--_btn-bg-hover);
+    }
+  }
+
+  .ds-btn:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  .ds-btn:focus-visible {
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-surface-raised);
+  }
+
+  .ds-btn:disabled,
+  .ds-btn[aria-disabled="true"] {
+    opacity: 0.56;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-btn {
+      transition-duration: 0.01ms !important;
+      transform: none !important;
+    }
+  }
+}

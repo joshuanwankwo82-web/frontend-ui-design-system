@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Visual Hierarchy System — Interactive Production Demo</title>
+<style>
+  /* ==========================================================================
+     1. TOKENS — Typography & Color Hierarchy (from src/styles/tokens/*.css)
+     ========================================================================== */
+  :root {
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Semantic type roles */
+    --text-display: clamp(2rem, 4vw + 1rem, 3.5rem);
+    --text-heading: clamp(1.25rem, 1.5vw + 0.85rem, 1.875rem);
+    --text-subheading: 1.125rem;
+    --text-body: 1rem;        /* 16px baseline */
+    --text-meta: 0.875rem;    /* 14px supporting metadata */
+
+    /* Weights */
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-bold: 700;
+
+    /* Reading conditions */
+    --leading-display: 1.1;
+    --leading-heading: 1.3;
+    --leading-body: 1.6;
+    --measure: 65ch;
+
+    /* Spacing rhythm */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+
+    /* Foreground & surface hierarchy (Light — WCAG verified) */
+    --surface-page: #ffffff;
+    --surface-elevated: #f8fafc;
+    --surface-subtle: #f1f5f9;
+    --line-subtle: #e2e8f0;
+    --line-strong: #94a3b8;
+    --ink-primary: #0f172a;          /* 17.85:1 on #ffffff (AAA) */
+    --ink-secondary: #475569;        /* 7.58:1 on #ffffff (AAA) */
+    --accent-primary: #1d4ed8;       /* 6.70:1 with #ffffff (AA) */
+    --accent-primary-hover: #1e40af; /* 8.72:1 with #ffffff (AAA) */
+    --accent-soft: #eff6ff;
+    --ink-on-accent: #ffffff;
+    --badge-pass-bg: #dcfce7;
+    --badge-pass-ink: #14532d;
+  }
+
+  [data-theme="dark"] {
+    --surface-page: #0b1120;
+    --surface-elevated: #111827;
+    --surface-subtle: #1e293b;
+    --line-subtle: #1e293b;
+    --line-strong: #64748b;
+    --ink-primary: #f8fafc;          /* 18.00:1 on #0b1120 (AAA) */
+    --ink-secondary: #cbd5e1;        /* 12.68:1 on #0b1120 (AAA) */
+    --accent-primary: #60a5fa;       /* 7.41:1 with #0b1120 (AAA) */
+    --accent-primary-hover: #93c5fd; /* 10.44:1 with #0b1120 (AAA) */
+    --accent-soft: #172554;
+    --ink-on-accent: #0b1120;
+    --badge-pass-bg: #14532d;
+    --badge-pass-ink: #dcfce7;
+  }
+
+  /* ==========================================================================
+     2. BASE & AUDIT MODES
+     ========================================================================== */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-body);
+    background: var(--surface-page);
+    color: var(--ink-primary);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  h1, h2, h3, h4 {
+    margin: 0;
+    color: var(--ink-primary);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p { margin: 0; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--surface-subtle);
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+  }
+
+  /* Audit toolbar (sticky, excluded from squint blur) */
+  .audit-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface-elevated);
+    border-block-end: 1px solid var(--line-subtle);
+    padding: var(--space-3) clamp(var(--space-4), 3vw, var(--space-8));
+  }
+
+  .audit-bar__inner {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .audit-bar__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-body);
+  }
+
+  .audit-bar__pill {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: var(--weight-medium);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+  }
+
+  .audit-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .tool-btn {
+    min-block-size: 2.5rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-page);
+    color: var(--ink-primary);
+    font-family: inherit;
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+  }
+
+  .tool-btn[aria-pressed="true"] {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--ink-on-accent);
+  }
+
+  .tool-btn:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  /* Squint test mode blurs main canvas so focal hierarchy stands out */
+  body.is-squint main {
+    filter: blur(4px);
+    transition: filter 180ms ease;
+  }
+
+  /* Semantic tag outline mode */
+  body.show-semantics main :is(h1, h2, h3, p, a.cta-primary, button.cta-primary, details) {
+    outline: 1px dashed var(--accent-primary);
+    outline-offset: 3px;
+    position: relative;
+  }
+
+  body.show-semantics main h1::before,
+  body.show-semantics main h2::before,
+  body.show-semantics main h3::before {
+    content: attr(data-tag);
+    display: inline-block;
+    margin-inline-end: 0.5rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    letter-spacing: 0;
+    vertical-align: middle;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+  }
+
+  /* ==========================================================================
+     3. PAGE CONTAINER & SECTION RHYTHM
+     ========================================================================== */
+  .page-container {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(var(--space-4), 3vw, var(--space-8));
+  }
+
+  .page-section {
+    padding-block: clamp(var(--space-8), 5vw, var(--space-12));
+    border-block-start: 1px solid var(--line-subtle);
+  }
+
+  .page-section--first {
+    border-block-start: 0;
+  }
+
+  .section-header {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+    max-inline-size: var(--measure);
+  }
+
+  .section-header__eyebrow {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--ink-secondary);
+  }
+
+  .section-header h2 {
+    font-size: var(--text-heading);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-heading);
+    letter-spacing: -0.015em;
+  }
+
+  .section-header p {
+    color: var(--ink-secondary);
+    max-inline-size: var(--measure);
+  }
+
+  /* ==========================================================================
+     4. PATTERN A — HERO BLOCK (Core Spec Implementation)
+     ========================================================================== */
+  .hero-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .hero-block {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: var(--measure);
+    background: var(--surface-page);
+    color: var(--ink-primary);
+  }
+
+  .hero-block__title {
+    font-size: var(--text-display);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-display);
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .hero-block__lead {
+    font-size: var(--text-heading);
+    font-weight: var(--weight-regular);
+    line-height: 1.35;
+    color: var(--ink-secondary);
+    margin: 0;
+  }
+
+  .hero-block__meta {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--ink-secondary);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block-start: var(--space-2);
+  }
+
+  .cta-primary {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    font-family: inherit;
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .cta-primary:hover {
+    background: var(--accent-primary-hover);
+  }
+
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: inherit;
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .cta-primary:focus-visible,
+  .cta-secondary:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+
+  /* Live Token & Contrast Scorecard Card */
+  .spec-card {
+    background: var(--surface-elevated);
+    border: 1px solid var(--line-subtle);
+    border-radius: 1rem;
+    padding: var(--space-6);
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .spec-card h3 {
+    font-size: var(--text-subheading);
+    font-weight: var(--weight-bold);
+  }
+
+  .contrast-list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .contrast-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: 0.5rem;
+    background: var(--surface-page);
+    border: 1px solid var(--line-subtle);
+    font-size: var(--text-meta);
+  }
+
+  .contrast-badge {
+    font-family: var(--font-mono);
+    font-weight: var(--weight-bold);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--badge-pass-bg);
+    color: var(--badge-pass-ink);
+    white-space: nowrap;
+  }
+
+  /* ==========================================================================
+     5. PATTERN B — PRICING DECISION HIERARCHY (Subgrid + Isolation Effect)
+     ========================================================================== */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-6);
+  }
+
+  .plan {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border: 1px solid var(--line-subtle);
+    border-radius: 1rem;
+    background: var(--surface-elevated);
+  }
+
+  .plan--featured {
+    border: 2px solid var(--accent-primary);
+    background: var(--surface-page);
+    box-shadow: 0 10px 28px rgb(15 23 42 / 0.08);
+  }
+
+  .plan__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .plan__name {
+    font-size: var(--text-subheading);
+    font-weight: var(--weight-bold);
+  }
+
+  .plan__tag {
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+  }
+
+  .plan__price-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .plan__price {
+    font-size: var(--text-display);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plan__meta {
+    font-size: var(--text-meta);
+    color: var(--ink-secondary);
+  }
+
+  .plan__features {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    display: grid;
+    gap: var(--space-2);
+    color: var(--ink-secondary);
+    font-size: var(--text-meta);
+  }
+
+  /* ==========================================================================
+     6. PATTERN C — EDITORIAL / ARTICLE READING HIERARCHY
+     ========================================================================== */
+  .article {
+    max-inline-size: var(--measure);
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    border: 1px solid var(--line-subtle);
+    border-radius: 1rem;
+    background: var(--surface-elevated);
+  }
+
+  .article__meta {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--ink-secondary);
+  }
+
+  .article h3 {
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+  }
+
+  .article__callout {
+    padding: var(--space-4) var(--space-5);
+    border-inline-start: 4px solid var(--accent-primary);
+    background: var(--surface-page);
+    border-radius: 0 0.5rem 0.5rem 0;
+    font-weight: var(--weight-medium);
+  }
+
+  .article details {
+    background: var(--surface-page);
+    border: 1px solid var(--line-subtle);
+    border-radius: 0.5rem;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .article summary {
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+  }
+
+  .article details p {
+    margin-block-start: var(--space-3);
+    color: var(--ink-secondary);
+    font-size: var(--text-meta);
+  }
+
+  /* ==========================================================================
+     7. PATTERN D — DATA TABLE SCAN HIERARCHY
+     ========================================================================== */
+  .data-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line-subtle);
+    border-radius: 0.75rem;
+    background: var(--surface-page);
+  }
+
+  .data-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-body);
+  }
+
+  .data-table th {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--ink-secondary);
+    text-align: start;
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface-elevated);
+    border-block-end: 2px solid var(--line-subtle);
+  }
+
+  .data-table td {
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--line-subtle);
+  }
+
+  .data-table tr:last-child td { border-block-end: 0; }
+  .data-table .cell-primary { font-weight: var(--weight-medium); }
+  .data-table .cell-meta { font-size: var(--text-meta); color: var(--ink-secondary); }
+  .data-table .num { text-align: end; font-variant-numeric: tabular-nums; }
+
+  /* ==========================================================================
+     8. PATTERN E — PRODUCT CARD COMMERCE HIERARCHY
+     ========================================================================== */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-6);
+  }
+
+  .product-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--line-subtle);
+    border-radius: 0.875rem;
+    background: var(--surface-elevated);
+  }
+
+  .product-card__media {
+    aspect-ratio: 16 / 9;
+    border-radius: 0.5rem;
+    background: var(--surface-page);
+    border: 1px solid var(--line-subtle);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .product-card__title {
+    font-size: var(--text-subheading);
+    font-weight: var(--weight-bold);
+  }
+
+  .product-card__price {
+    font-size: var(--text-heading);
+    font-weight: var(--weight-bold);
+    color: var(--accent-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .product-card__meta {
+    font-size: var(--text-meta);
+    color: var(--ink-secondary);
+  }
+
+  .site-footer {
+    padding-block: var(--space-8);
+    border-block-start: 1px solid var(--line-subtle);
+    color: var(--ink-secondary);
+    font-size: var(--text-meta);
+  }
+</style>
+</head>
+<body>
+  <header class="audit-bar" role="banner">
+    <div class="audit-bar__inner">
+      <div class="audit-bar__brand">
+        <span>Visual Hierarchy System</span>
+        <span class="audit-bar__pill">Tokens + WCAG 2.2 AA/AAA</span>
+      </div>
+      <div class="audit-controls" role="group" aria-label="Hierarchy inspection controls">
+        <button type="button" class="tool-btn" id="btn-theme" aria-pressed="false">Dark Theme: Off</button>
+        <button type="button" class="tool-btn" id="btn-squint" aria-pressed="false">Squint Test (Blur): Off</button>
+        <button type="button" class="tool-btn" id="btn-semantics" aria-pressed="false">Semantic Tags: Off</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- PATTERN A: HERO BLOCK -->
+    <section class="page-section page-section--first" aria-labelledby="hero-heading">
+      <div class="hero-layout">
+        <div class="hero-block">
+          <p class="hero-block__meta">Pattern A · Hero Block · SOC 2 Type II Certified</p>
+          <h1 id="hero-heading" data-tag="H1" class="hero-block__title">Ship faster with hierarchy that never fights accessibility</h1>
+          <p class="hero-block__lead">Align HTML semantics, bounded fluid type roles, and verified tonal contrast so users immediately see what matters first.</p>
+          <div class="hero-actions">
+            <a class="cta-primary" href="#pricing">Start free 14-day trial</a>
+            <a class="cta-secondary" href="#editorial">Read engineering spec</a>
+          </div>
+          <p class="hero-block__meta">No credit card required · Works at 200% zoom &amp; narrow mobile viewports</p>
+        </div>
+
+        <aside class="spec-card" aria-label="Live contrast and scale diagnostics">
+          <h2 data-tag="H2" style="font-size: var(--text-subheading);">Live Contrast &amp; Scale Audit</h2>
+          <p style="font-size: var(--text-meta); color: var(--ink-secondary);">Computed dynamically from active CSS custom properties:</p>
+          <div class="contrast-list" id="contrast-audit"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PATTERN B: PRICING DECISION HIERARCHY -->
+    <section class="page-section" id="pricing" aria-labelledby="pricing-heading">
+      <div class="section-header">
+        <p class="section-header__eyebrow">Pattern B · Pricing Decision Hierarchy</p>
+        <h2 id="pricing-heading" data-tag="H2">One focal plan, aligned rows, zero competing accents</h2>
+        <p>Subgrid aligns titles, prices, feature lists, and actions across cards. Only the recommended tier receives the primary accent button (isolation effect).</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="plan">
+          <div class="plan__head">
+            <h3 data-tag="H3" class="plan__name">Starter</h3>
+          </div>
+          <div class="plan__price-wrap">
+            <span class="plan__price">$0</span>
+            <span class="plan__meta">/ month</span>
+          </div>
+          <ul class="plan__features">
+            <li>Core semantic type tokens</li>
+            <li>Light &amp; dark surface pairs</li>
+            <li>Community issue support</li>
+          </ul>
+          <a href="#pricing" class="cta-secondary">Start with Starter</a>
+        </article>
+
+        <article class="plan plan--featured" aria-label="Pro plan — Recommended">
+          <div class="plan__head">
+            <h3 data-tag="H3" class="plan__name">Pro Team</h3>
+            <span class="plan__tag">Recommended</span>
+          </div>
+          <div class="plan__price-wrap">
+            <span class="plan__price">$29</span>
+            <span class="plan__meta">/ seat / mo</span>
+          </div>
+          <ul class="plan__features">
+            <li>Automated CI WCAG contrast gates</li>
+            <li>Figma-to-CSS role token sync</li>
+            <li>200% zoom regression snapshots</li>
+          </ul>
+          <a href="#pricing" class="cta-primary" style="inline-size: 100%;">Upgrade to Pro Team</a>
+        </article>
+
+        <article class="plan">
+          <div class="plan__head">
+            <h3 data-tag="H3" class="plan__name">Enterprise</h3>
+          </div>
+          <div class="plan__price-wrap">
+            <span class="plan__price">$99</span>
+            <span class="plan__meta">/ seat / mo</span>
+          </div>
+          <ul class="plan__features">
+            <li>Multi-brand token governance</li>
+            <li>Dedicated accessibility review</li>
+            <li>Custom SLA &amp; SSO enforcement</li>
+          </ul>
+          <a href="#pricing" class="cta-secondary">Contact architecture team</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- PATTERN C: EDITORIAL / ARTICLE HIERARCHY -->
+    <section class="page-section" id="editorial" aria-labelledby="editorial-heading">
+      <div class="section-header">
+        <p class="section-header__eyebrow">Pattern C · Editorial Reading Hierarchy</p>
+        <h2 id="editorial-heading" data-tag="H2">65ch measure, unitless leading, and progressive disclosure</h2>
+        <p>Long-form copy stays anchored at <code>1rem</code> with unitless <code>line-height: 1.6</code> while secondary details stay tucked behind native disclosure.</p>
+      </div>
+
+      <article class="article">
+        <p class="article__meta">Engineering Architecture Note · 4 min read · Updated Dec 2026</p>
+        <h3 data-tag="H3">Why fluid body copy hurts dense interfaces</h3>
+        <p>Viewport-scaled display headings help hero compositions breathe across ultrawide and compact screens. Applying that same fluid drift to body paragraphs, table cells, and form controls destabilizes reading rhythm and causes unexpected line wraps.</p>
+        <div class="article__callout">
+          Rule of thumb: let <code>--text-display</code> and <code>--text-heading</code> scale with bounded <code>clamp()</code>; keep <code>--text-body</code> and <code>--text-meta</code> anchored in stable <code>rem</code>.
+        </div>
+        <details>
+          <summary>Progressive disclosure: View WCAG 1.4.4 zoom math</summary>
+          <p>Always pair viewport units inside <code>clamp()</code> with a <code>rem</code> base (for example, <code>4vw + 1rem</code>) and ensure the maximum bound is at least 2x the minimum so browser zoom to 200% scales text predictably.</p>
+        </details>
+      </article>
+    </section>
+
+    <!-- PATTERN D: DATA TABLE SCAN HIERARCHY -->
+    <section class="page-section" aria-labelledby="table-heading">
+      <div class="section-header">
+        <p class="section-header__eyebrow">Pattern D · Data Table Scan Hierarchy</p>
+        <h2 id="table-heading" data-tag="H2">Quiet headers, crisp primary values, tabular numerals</h2>
+        <p>Secondary ink keeps column labels from outshouting row data, while <code>font-variant-numeric: tabular-nums</code> aligns decimal columns vertically.</p>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Token Role</th>
+              <th scope="col">CSS Definition</th>
+              <th scope="col" class="num">Computed Size</th>
+              <th scope="col" class="num">Min Contrast Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-primary"><code>--text-display</code></td>
+              <td class="cell-meta"><code>clamp(2rem, 4vw + 1rem, 3.5rem)</code></td>
+              <td class="num" id="size-display">--</td>
+              <td class="num">3.0 : 1 (Large AA)</td>
+            </tr>
+            <tr>
+              <td class="cell-primary"><code>--text-heading</code></td>
+              <td class="cell-meta"><code>clamp(1.25rem, 1.5vw + 0.85rem, 1.875rem)</code></td>
+              <td class="num" id="size-heading">--</td>
+              <td class="num">3.0 : 1 / 4.5 : 1</td>
+            </tr>
+            <tr>
+              <td class="cell-primary"><code>--text-body</code></td>
+              <td class="cell-meta"><code>1rem</code> (stable baseline)</td>
+              <td class="num" id="size-body">16.0px</td>
+              <td class="num">4.5 : 1 (Normal AA)</td>
+            </tr>
+            <tr>
+              <td class="cell-primary"><code>--text-meta</code></td>
+              <td class="cell-meta"><code>0.875rem</code> (supporting metadata)</td>
+              <td class="num" id="size-meta">14.0px</td>
+              <td class="num">4.5 : 1 (Normal AA)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PATTERN E: PRODUCT CARD COMMERCE HIERARCHY -->
+    <section class="page-section" aria-labelledby="commerce-heading">
+      <div class="section-header">
+        <p class="section-header__eyebrow">Pattern E · Commerce Card Hierarchy</p>
+        <h2 id="commerce-heading" data-tag="H2">Media, title, accent price, quiet metadata, aligned CTA</h2>
+        <p>Price and action carry deliberate weight while ratings and SKU details stay visually subordinate.</p>
+      </div>
+
+      <div class="product-grid">
+        <article class="product-card">
+          <div class="product-card__media" aria-hidden="true">
+            <svg width="96" height="56" viewBox="0 0 96 56" fill="none">
+              <rect x="8" y="8" width="80" height="40" rx="8" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+              <circle cx="30" cy="28" r="9" fill="var(--accent-primary)"/>
+              <rect x="46" y="21" width="30" height="5" rx="2.5" fill="currentColor" opacity="0.7"/>
+              <rect x="46" y="30" width="20" height="4" rx="2" fill="currentColor" opacity="0.35"/>
+            </svg>
+          </div>
+          <h3 data-tag="H3" class="product-card__title">Design Token Audit Kit</h3>
+          <p class="product-card__price">$49</p>
+          <p class="product-card__meta">4.9 ★ (184 reviews) · Instant CSS &amp; Figma bundle</p>
+          <button type="button" class="cta-secondary">Add to workspace</button>
+        </article>
+
+        <article class="product-card">
+          <div class="product-card__media" aria-hidden="true">
+            <svg width="96" height="56" viewBox="0 0 96 56" fill="none">
+              <rect x="8" y="8" width="80" height="40" rx="8" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+              <path d="M22 36L36 22L48 31L66 18L74 25" stroke="var(--accent-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 data-tag="H3" class="product-card__title">Accessibility CI Runner</h3>
+          <p class="product-card__price">$129</p>
+          <p class="product-card__meta">5.0 ★ (92 reviews) · Automated WCAG 2.2 AA contrast checks</p>
+          <button type="button" class="cta-secondary">Add to workspace</button>
+        </article>
+
+        <article class="product-card">
+          <div class="product-card__media" aria-hidden="true">
+            <svg width="96" height="56" viewBox="0 0 96 56" fill="none">
+              <rect x="8" y="8" width="80" height="40" rx="8" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+              <rect x="20" y="18" width="24" height="20" rx="4" fill="var(--accent-primary)"/>
+              <rect x="50" y="18" width="26" height="8" rx="3" fill="currentColor" opacity="0.6"/>
+              <rect x="50" y="30" width="18" height="8" rx="3" fill="currentColor" opacity="0.3"/>
+            </svg>
+          </div>
+          <h3 data-tag="H3" class="product-card__title">Variable Font Metrics Lab</h3>
+          <p class="product-card__price">$79</p>
+          <p class="product-card__meta">4.8 ★ (67 reviews) · Zero-CLS fallback font matcher</p>
+          <button type="button" class="cta-secondary">Add to workspace</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-container">
+      CSS Visual Hierarchy System Demo · Resize viewport, toggle Dark Theme, Squint Test, or Semantic Tags above to verify hierarchy behavior.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      function parseHexOrRgb(str) {
+        const s = str.trim();
+        if (s.startsWith('#')) {
+          const hex = s.slice(1);
+          const full = hex.length === 3 ? hex.split('').map(c => c + c).join('') : hex;
+          return [
+            parseInt(full.slice(0, 2), 16),
+            parseInt(full.slice(2, 4), 16),
+            parseInt(full.slice(4, 6), 16)
+          ];
+        }
+        const m = s.match(/\d+/g);
+        return m ? [Number(m[0]), Number(m[1]), Number(m[2])] : [0, 0, 0];
+      }
+
+      function luminance(rgb) {
+        const lin = rgb.map(v => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+      }
+
+      function contrastRatio(fg, bg) {
+        const l1 = luminance(parseHexOrRgb(fg));
+        const l2 = luminance(parseHexOrRgb(bg));
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
+      function updateDiagnostics() {
+        const styles = getComputedStyle(document.documentElement);
+        const pairs = [
+          { label: 'Primary ink on Page surface', fg: '--ink-primary', bg: '--surface-page', min: 4.5 },
+          { label: 'Secondary ink on Page surface', fg: '--ink-secondary', bg: '--surface-page', min: 4.5 },
+          { label: 'Secondary ink on Elevated surface', fg: '--ink-secondary', bg: '--surface-elevated', min: 4.5 },
+          { label: 'CTA label on Primary accent', fg: '--ink-on-accent', bg: '--accent-primary', min: 4.5 }
+        ];
+
+        const container = document.getElementById('contrast-audit');
+        container.innerHTML = pairs.map(p => {
+          const fgVal = styles.getPropertyValue(p.fg);
+          const bgVal = styles.getPropertyValue(p.bg);
+          const ratio = contrastRatio(fgVal, bgVal);
+          const tier = ratio >= 7 ? 'AAA' : (ratio >= p.min ? 'AA' : 'FAIL');
+          return '<div class="contrast-row">' +
+            '<span>' + p.label + '</span>' +
+            '<span class="contrast-badge">' + ratio.toFixed(2) + ':1 · ' + tier + '</span>' +
+          '</div>';
+        }).join('');
+
+        const heroTitle = document.querySelector('.hero-block__title');
+        const heroLead = document.querySelector('.hero-block__lead');
+        if (heroTitle) document.getElementById('size-display').textContent = parseFloat(getComputedStyle(heroTitle).fontSize).toFixed(1) + 'px';
+        if (heroLead) document.getElementById('size-heading').textContent = parseFloat(getComputedStyle(heroLead).fontSize).toFixed(1) + 'px';
+      }
+
+      function wireToggle(id, labelPrefix, onToggle) {
+        const btn = document.getElementById(id);
+        btn.addEventListener('click', function () {
+          const next = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', String(next));
+          btn.textContent = labelPrefix + ': ' + (next ? 'On' : 'Off');
+          onToggle(next);
+        });
+      }
+
+      wireToggle('btn-theme', 'Dark Theme', function (active) {
+        document.documentElement.setAttribute('data-theme', active ? 'dark' : 'light');
+        updateDiagnostics();
+      });
+
+      wireToggle('btn-squint', 'Squint Test (Blur)', function (active) {
+        document.body.classList.toggle('is-squint', active);
+      });
+
+      wireToggle('btn-semantics', 'Semantic Tags', function (active) {
+        document.body.classList.toggle('show-semantics', active);
+      });
+
+      window.addEventListener('resize', updateDiagnostics);
+      updateDiagnostics();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+/* src/styles/components/editorial-prose.css
+ * Pattern B: Long-Form Editorial Prose — 65ch Measure, text-wrap: pretty & Rhythm.
+ * Uses space between paragraphs (not both indent + space, per Practical Typography).
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .prose {
+    max-inline-size: var(--measure-prose);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+  }
+
+  .prose > * + * {
+    margin-block-start: 1.25em; /* Scales naturally with text size & WCAG 1.4.12 */
+  }
+
+  .prose p {
+    max-inline-size: var(--measure-prose);
+    text-wrap: pretty; /* Prevents single-word last-line orphans in body paragraphs */
+  }
+
+  .prose :is(h2, h3) {
+    margin-block-start: 2em;
+    margin-block-end: 0.5em;
+  }
+
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.88em; /* Optical x-height match with surrounding sans-serif prose */
+    padding: 0.125em 0.35em;
+    border-radius: 0.25rem;
+  }
+
+  .prose blockquote {
+    padding-inline-start: 1.25rem;
+    border-inline-start: 3px solid currentColor;
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+  }
+}

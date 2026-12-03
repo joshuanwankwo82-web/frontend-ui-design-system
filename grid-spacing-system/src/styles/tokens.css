@@ -1,0 +1,25 @@
+/* src/styles/tokens.css — Layer 1 Grid & Spacing Tokens (bound to Layer 6 DTCG scale) */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer tokens {
+  :root {
+    --space-unit: 0.25rem;
+    --space-1: 0.25rem;   /* 4px  */
+    --space-2: 0.5rem;    /* 8px  */
+    --space-3: 0.75rem;   /* 12px */
+    --space-4: 1rem;      /* 16px */
+    --space-6: 1.5rem;    /* 24px */
+    --space-8: 2rem;      /* 32px */
+    --space-12: 3rem;     /* 48px */
+
+    /* Zoom-safe fluid gutter & section rhythm (rem + vw) */
+    --space-gutter: clamp(1rem, 0.75rem + 1.5vw, 2rem);
+    --space-section: clamp(2rem, 1.5rem + 2.5vw, 4rem);
+    --space-container-max: 80rem;
+
+    /* Skill-scoped layout aliases */
+    --gutter: var(--space-gutter);
+    --section-gap: var(--space-section);
+    --container-max: var(--space-container-max);
+  }
+}

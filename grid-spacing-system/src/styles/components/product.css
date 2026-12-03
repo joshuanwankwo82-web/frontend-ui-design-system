@@ -1,0 +1,22 @@
+/* Auto-fill e-commerce / catalog grid preserving column width with few items */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer patterns {
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-6);
+  }
+
+  .product-card {
+    display: grid;
+    grid-row: span 4;
+    gap: var(--space-3);
+  }
+
+  @supports (grid-template-rows: subgrid) {
+    .product-card {
+      grid-template-rows: subgrid;
+    }
+  }
+}

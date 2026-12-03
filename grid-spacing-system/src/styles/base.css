@@ -1,0 +1,19 @@
+/* Viewport-safe box-sizing and intrinsic media reset */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+  }
+
+  img, picture, video, canvas, svg {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+}

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Grid & Spacing System — Live Demo</title>
+<style>
+  /* ============ TOKENS ============ */
+  :root {
+    --space-unit: 0.25rem;
+    --space-1: calc(var(--space-unit) * 1);
+    --space-2: calc(var(--space-unit) * 2);
+    --space-3: calc(var(--space-unit) * 3);
+    --space-4: calc(var(--space-unit) * 4);
+    --space-5: calc(var(--space-unit) * 5);
+    --space-6: calc(var(--space-unit) * 6);
+    --space-8: calc(var(--space-unit) * 8);
+    --space-10: calc(var(--space-unit) * 10);
+    --space-12: calc(var(--space-unit) * 12);
+    --gutter: clamp(var(--space-4), 2.5vw, var(--space-8));
+    --section-block: clamp(var(--space-8), 6vw, calc(var(--space-12) * 2));
+    --container-max: 80rem;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+  }
+
+  /* ============ BASE ============ */
+  *, *::before, *::after { box-sizing: border-box; }
+  img, video, svg { max-width: 100%; height: auto; display: block; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    line-height: 1.6;
+    background: #fff;
+  }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  p { margin: 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+    background: #f3f4f6;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+
+  /* ============ PAGE SHELL (Pattern: 3-track) ============ */
+  .page-shell {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--gutter), 1fr)
+      minmax(0, var(--container-max))
+      minmax(var(--gutter), 1fr);
+    row-gap: var(--space-8);
+  }
+  .page-shell > * { grid-column: 2; }
+
+  .site-header {
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+  .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
+  .brand span { color: var(--accent); }
+  .nav { display: flex; gap: var(--space-5); flex-wrap: wrap; }
+  .nav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+  .nav a:hover { color: var(--ink); }
+
+  .hero { padding-block: var(--section-block); }
+  .hero h1 { font-size: clamp(2rem, 1.6rem + 2vw, 3.25rem); letter-spacing: -0.03em; }
+  .hero p { margin-top: var(--space-4); color: var(--muted); max-width: 42rem; font-size: 1.125rem; }
+  .hero .cta-row { margin-top: var(--space-6); display: flex; gap: var(--space-3); flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    border-radius: 999px; font-weight: 700; text-decoration: none;
+    border: 1px solid transparent;
+  }
+  .btn--primary { background: var(--accent); color: #fff; }
+  .btn--ghost { border-color: var(--line); color: var(--ink); }
+
+  .section { padding-block: var(--section-block); border-top: 1px solid var(--line); }
+  .section__head { margin-bottom: var(--space-8); max-width: 42rem; }
+  .section__head h2 { font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem); letter-spacing: -0.02em; }
+  .section__head p { margin-top: var(--space-3); color: var(--muted); }
+
+  /* ============ CARD GRID + SUBGRID (Pattern B) ============ */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+    gap: var(--space-6) var(--gutter);
+  }
+  .card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    gap: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: var(--space-5);
+    background: #fff;
+  }
+  .card__tag {
+    justify-self: start;
+    font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft);
+    padding: var(--space-1) var(--space-3); border-radius: 999px;
+  }
+  .card h3 { font-size: 1.125rem; }
+  .card p { color: var(--muted); font-size: 0.95rem; }
+  .card__actions { margin-top: auto; padding-top: var(--space-2); }
+  .card__actions a { color: var(--accent); font-weight: 700; text-decoration: none; }
+
+  @supports not (grid-template-rows: subgrid) {
+    .card { display: flex; flex-direction: column; }
+  }
+
+  /* ============ DASHBOARD (Pattern D) ============ */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: minmax(7rem, auto);
+    gap: var(--space-4);
+  }
+  .widget {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: var(--space-5);
+    background: linear-gradient(180deg, #fff, #f9fafb);
+  }
+  .widget .num { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
+  .widget .label { color: var(--muted); font-size: 0.9rem; margin-top: var(--space-1); }
+  .widget--large { grid-column: span 2; grid-row: span 2; }
+  .widget--wide { grid-column: span 2; }
+  .widget--tall { grid-row: span 2; }
+  @media (max-width: 64rem) { .dashboard { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 37.5rem) {
+    .dashboard { grid-template-columns: 1fr; }
+    .widget--large, .widget--wide { grid-column: span 1; }
+    .widget--large, .widget--tall { grid-row: span 1; }
+  }
+
+  /* ============ FULL-BLEED ARTICLE (Pattern C) ============ */
+  .article {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--gutter), 1fr)
+      minmax(0, 42rem)
+      minmax(var(--gutter), 1fr);
+    row-gap: var(--space-6);
+  }
+  .article > * { grid-column: 2; }
+  .article__bleed {
+    grid-column: 1 / -1;
+    background: var(--ink); color: #fff;
+    padding: var(--space-10) var(--gutter);
+    text-align: center;
+  }
+  .article__bleed strong { font-size: 1.5rem; letter-spacing: -0.02em; }
+
+  /* ============ APP SHELL (Pattern A) ============ */
+  .app-shell {
+    display: grid;
+    grid-template-areas:
+      "header header header"
+      "nav    main    aside"
+      "footer footer footer";
+    grid-template-columns: 12rem 1fr 14rem;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-4);
+    min-height: 22rem;
+  }
+  .app-shell > * { border: 1px solid var(--line); border-radius: 12px; padding: var(--space-4); font-weight: 600; }
+  .app-shell__header { grid-area: header; background: #111827; color: #fff; }
+  .app-shell__nav { grid-area: nav; background: #f9fafb; }
+  .app-shell__main { grid-area: main; background: var(--accent-soft); }
+  .app-shell__aside { grid-area: aside; background: #f9fafb; }
+  .app-shell__footer { grid-area: footer; background: #111827; color: #fff; }
+  @media (max-width: 48rem) {
+    .app-shell {
+      grid-template-areas: "header" "main" "nav" "aside" "footer";
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ============ CONTAINER QUERY (Pattern E) ============ */
+  .cq-demo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+  @media (max-width: 48rem) { .cq-demo { grid-template-columns: 1fr; } }
+  .cq-slot {
+    border: 1px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: var(--space-5);
+  }
+  .cq-slot__label { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: var(--space-3); }
+  .cq-wrapper { container-type: inline-size; container-name: card; }
+  .cq-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: var(--space-4);
+    display: grid;
+    gap: var(--space-3);
+  }
+  .cq-card__thumb {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    border-radius: 8px; min-height: 5rem;
+  }
+  @container card (width >= 25rem) {
+    .cq-card { grid-template-columns: 8rem 1fr; gap: var(--space-4); align-items: center; }
+  }
+
+  .site-footer {
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9rem;
+    display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+<div class="page-shell">
+
+  <header class="site-header">
+    <div class="brand">Grid<span>System</span></div>
+    <nav class="nav">
+      <a href="#cards">Cards</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#article">Article</a>
+      <a href="#shell">App Shell</a>
+      <a href="#container">Container</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Token-driven Grid &amp; spacing, built like a senior engineer.</h1>
+    <p>Every value traces to a token. Every track uses <code>fr</code> / <code>minmax()</code> / <code>repeat()</code>. Gutters use <code>gap</code>. Resize this page — spacing scales fluidly with <code>clamp()</code>, no breakpoint jumps.</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="#cards">See card grid</a>
+      <a class="btn btn--ghost" href="#dashboard">See dashboard</a>
+    </div>
+  </section>
+
+  <section class="section" id="cards">
+    <div class="section__head">
+      <h2>Pattern B — Card grid with subgrid</h2>
+      <p><code>repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr))</code> + <code>grid-template-rows: subgrid</code>. All titles align; all actions pin to the bottom — even with different text lengths.</p>
+    </div>
+    <div class="card-grid">
+      <article class="card">
+        <span class="card__tag">Grid</span>
+        <h3>Intrinsic columns</h3>
+        <p>Columns adapt to available width. No media queries needed for the column count itself.</p>
+        <div class="card__actions"><a href="#cards">Learn more →</a></div>
+      </article>
+      <article class="card">
+        <span class="card__tag">Spacing</span>
+        <h3>Token scale</h3>
+        <p>One 4px base unit becomes <code>--space-1</code> through <code>--space-12</code>. Components never hardcode a value.</p>
+        <div class="card__actions"><a href="#cards">Learn more →</a></div>
+      </article>
+      <article class="card">
+        <span class="card__tag">Fluid</span>
+        <h3>Clamp() gutters</h3>
+        <p><code>--gutter: clamp(16px, 2.5vw, 32px)</code> scales continuously between breakpoints.</p>
+        <div class="card__actions"><a href="#cards">Learn more →</a></div>
+      </article>
+      <article class="card">
+        <span class="card__tag">Subgrid</span>
+        <h3>Aligned internals</h3>
+        <p>Each card spans 4 parent rows, so titles, copy, and actions line up across the whole grid.</p>
+        <div class="card__actions"><a href="#cards">Learn more →</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="dashboard">
+    <div class="section__head">
+      <h2>Pattern D — Dashboard widgets</h2>
+      <p>Mixed <code>span</code> control with <code>grid-auto-rows: minmax()</code>. Collapses 4 → 2 → 1 columns at <code>64rem</code> and <code>37.5rem</code>.</p>
+    </div>
+    <div class="dashboard">
+      <div class="widget widget--large"><div class="num">48.2k</div><div class="label">Active users (large widget, spans 2×2)</div></div>
+      <div class="widget"><div class="num">12.4%</div><div class="label">Conversion</div></div>
+      <div class="widget widget--tall"><div class="num">98</div><div class="label">Uptime score (tall widget)</div></div>
+      <div class="widget widget--wide"><div class="num">1,204</div><div class="label">New signups this week (wide widget)</div></div>
+      <div class="widget"><div class="num">3.1s</div><div class="label">Avg. load time</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="article">
+    <div class="section__head">
+      <h2>Pattern C — Full-bleed + constrained text</h2>
+      <p>Outer <code>1fr</code> tracks bleed; the center <code>42rem</code> column keeps text readable. The black band below spans all three tracks.</p>
+    </div>
+    <article class="article">
+      <p>This paragraph lives in the constrained center column — a comfortable reading measure. The grid shell around it handles the gutters, so the text never touches the viewport edge on mobile and never stretches on desktop.</p>
+      <div class="article__bleed"><strong>Full-bleed element — spans 1 / -1</strong></div>
+      <p>And this paragraph returns to the center column. One grid, two behaviors: constrained text and full-bleed media, selected per element with <code>grid-column</code>.</p>
+    </article>
+  </section>
+
+  <section class="section" id="shell">
+    <div class="section__head">
+      <h2>Pattern A — App shell (holy grail)</h2>
+      <p>Named areas: <code>header / nav / main / aside / footer</code>. Stacks to a single column below <code>48rem</code>.</p>
+    </div>
+    <div class="app-shell">
+      <div class="app-shell__header">Header</div>
+      <div class="app-shell__nav">Nav</div>
+      <div class="app-shell__main">Main content</div>
+      <div class="app-shell__aside">Aside</div>
+      <div class="app-shell__footer">Footer</div>
+    </div>
+  </section>
+
+  <section class="section" id="container">
+    <div class="section__head">
+      <h2>Pattern E — Container query grid</h2>
+      <p>The same card adapts to its <em>container</em>, not the viewport. The narrow slot stacks; the wide slot goes two-column at <code>25rem</code>.</p>
+    </div>
+    <div class="cq-demo">
+      <div class="cq-slot">
+        <div class="cq-slot__label">Narrow container → stacked</div>
+        <div class="cq-wrapper">
+          <div class="cq-card"><div class="cq-card__thumb"></div><div><strong>Card title</strong><p style="color:var(--muted)">Content flows below the thumbnail.</p></div></div>
+        </div>
+      </div>
+      <div class="cq-slot">
+        <div class="cq-slot__label">Wide container → two-column</div>
+        <div class="cq-wrapper">
+          <div class="cq-card"><div class="cq-card__thumb"></div><div><strong>Card title</strong><p style="color:var(--muted)">Content sits beside the thumbnail.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>Built with the CSS Grid &amp; Spacing System skill — tokens, gap, clamp(), subgrid.</span>
+    <span>Resize to 320px · 768px · 1024px · 1440px</span>
+  </footer>
+
+</div>
+</body>
+</html>

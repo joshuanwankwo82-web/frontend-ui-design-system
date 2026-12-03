@@ -1,0 +1,34 @@
+/* src/styles/components/ui-controls.css
+ * Pattern C: Dense UI Controls, Micro-Labels & Rich-Text Editors.
+ * Keeps interactive controls on stable rem steps; uses text-wrap: stable on editors.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .ui-button,
+  .ui-input {
+    font-family: var(--font-sans);
+    font-size: var(--text-ui-md); /* 1rem (16px) prevents mobile Safari auto-zoom on focus */
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-normal);
+  }
+
+  .ui-badge-caps {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+    text-transform: uppercase;
+    /* Mandatory +5-8% positive tracking when setting <= 3 words in uppercase */
+    letter-spacing: var(--tracking-caps);
+  }
+
+  /* Prevents lines above the cursor from reflowing while typing in live editors */
+  [contenteditable="true"],
+  .rich-editor {
+    text-wrap: stable;
+    line-height: var(--leading-normal);
+  }
+}

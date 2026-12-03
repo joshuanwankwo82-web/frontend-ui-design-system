@@ -1,0 +1,33 @@
+/* src/styles/components/frosted-overlays.css
+ * Pattern C: Translucent Sticky Bars, Drawers & Popovers with Contrast/Browser Fallbacks.
+ * Guardrail: Ensure no ancestor creates an accidental Backdrop Root (opacity < 1, filter, clip-path).
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .sticky-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    /* Safe high-opacity fallback when backdrop-filter is unsupported or disabled */
+    background: var(--surface-overlay-solid);
+    border-block-end: 1px solid var(--border-hairline);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .sticky-header {
+      background: var(--surface-overlay);
+      -webkit-backdrop-filter: var(--backdrop-blur-bar);
+      backdrop-filter: var(--backdrop-blur-bar);
+    }
+  }
+
+  /* Respect OS / browser reduced-transparency accessibility preference */
+  @media (prefers-reduced-transparency: reduce) {
+    .sticky-header {
+      background: var(--surface-raised);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

@@ -1,0 +1,34 @@
+/* src/styles/components/tabular-data.css
+ * Pattern D: Financial, Telemetry & Dashboard Numerals.
+ * Locks glyph advance widths so live counters and decimal columns never jitter.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .data-cell,
+  .price-tag,
+  .kpi-metric,
+  .live-timer {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .code-identifier,
+  .hash-token {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  .kpi-metric {
+    font-size: var(--text-display);
+    font-weight: var(--weight-bold);
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .data-table td.numeric,
+  .data-table th.numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+}

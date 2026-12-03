@@ -1,0 +1,164 @@
+/* src/styles/tokens/responsive-tokens.css
+ * Canonical Layer 5 Fluid Viewport, Container & Hit-Target Tokens (WCAG 2.2 AA Compliant).
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer tokens {
+  :where(:root),
+  :where([data-theme="light"]) {
+    color-scheme: light;
+    --color-brand-primary: oklch(0.545 0.215 262);
+    --color-brand-primary-hover: oklch(0.475 0.205 262);
+    --color-brand-subtle: oklch(0.950 0.035 255);
+    --color-surface-sunken: oklch(0.965 0.004 250);
+    --color-surface-canvas: oklch(0.985 0.002 250);
+    --color-surface-raised: oklch(1 0 0);
+    --color-surface-floating: oklch(1 0 0);
+    --color-surface-subtle: oklch(0.965 0.004 250);
+    --color-text-primary: oklch(0.145 0.014 250);
+    --color-text-muted: oklch(0.510 0.014 250);
+    --color-text-on-brand: oklch(1 0 0);
+    --color-border-subtle: oklch(0.865 0.008 250);
+    --color-border-control: oklch(0.630 0.012 250);
+    --color-border-focus: oklch(0.475 0.205 262);
+    --color-focus-halo: oklch(1 0 0);
+    --color-status-danger: oklch(0.505 0.195 25);
+    --color-status-danger-bg: oklch(0.950 0.045 25);
+    --color-status-danger-fg: oklch(0.505 0.195 25);
+    --color-status-success: oklch(0.480 0.140 150);
+    --color-status-success-bg: oklch(0.955 0.045 150);
+    --color-status-success-fg: oklch(0.395 0.115 150);
+    --color-status-warning: oklch(0.420 0.110 75);
+    --color-status-warning-bg: oklch(0.955 0.055 85);
+    --color-status-warning-fg: oklch(0.420 0.110 75);
+    --color-status-info: oklch(0.420 0.155 258);
+    --color-status-info-bg: oklch(0.950 0.035 255);
+    --color-status-info-fg: oklch(0.420 0.155 258);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      color-scheme: dark;
+      --color-brand-primary: oklch(0.545 0.215 262);
+      --color-brand-primary-hover: oklch(0.660 0.185 262);
+      --color-brand-subtle: oklch(0.240 0.075 260);
+      --color-surface-sunken: oklch(0.145 0.014 250);
+      --color-surface-canvas: oklch(0.145 0.014 250);
+      --color-surface-raised: oklch(0.210 0.016 250);
+      --color-surface-floating: oklch(0.285 0.016 250);
+      --color-surface-subtle: oklch(0.285 0.016 250);
+      --color-text-primary: oklch(0.985 0.002 250);
+      --color-text-muted: oklch(0.865 0.008 250);
+      --color-text-on-brand: oklch(1 0 0);
+      --color-border-subtle: oklch(0.285 0.016 250);
+      --color-border-control: oklch(0.540 0.014 250);
+      --color-border-focus: oklch(0.720 0.175 262);
+      --color-focus-halo: oklch(0.145 0.014 250);
+      --color-status-danger: oklch(0.840 0.115 22);
+      --color-status-danger-bg: oklch(0.245 0.065 25);
+      --color-status-danger-fg: oklch(0.840 0.115 22);
+      --color-status-success: oklch(0.845 0.115 150);
+      --color-status-success-bg: oklch(0.245 0.055 150);
+      --color-status-success-fg: oklch(0.845 0.115 150);
+      --color-status-warning: oklch(0.860 0.115 82);
+      --color-status-warning-bg: oklch(0.255 0.055 80);
+      --color-status-warning-fg: oklch(0.860 0.115 82);
+      --color-status-info: oklch(0.720 0.175 262);
+      --color-status-info-bg: oklch(0.240 0.075 260);
+      --color-status-info-fg: oklch(0.720 0.175 262);
+    }
+  }
+
+  :where([data-theme="dark"]) {
+    color-scheme: dark;
+    --color-brand-primary: oklch(0.545 0.215 262);
+    --color-brand-primary-hover: oklch(0.660 0.185 262);
+    --color-brand-subtle: oklch(0.240 0.075 260);
+    --color-surface-sunken: oklch(0.145 0.014 250);
+    --color-surface-canvas: oklch(0.145 0.014 250);
+    --color-surface-raised: oklch(0.210 0.016 250);
+    --color-surface-floating: oklch(0.285 0.016 250);
+    --color-surface-subtle: oklch(0.285 0.016 250);
+    --color-text-primary: oklch(0.985 0.002 250);
+    --color-text-muted: oklch(0.865 0.008 250);
+    --color-text-on-brand: oklch(1 0 0);
+    --color-border-subtle: oklch(0.285 0.016 250);
+    --color-border-control: oklch(0.540 0.014 250);
+    --color-border-focus: oklch(0.720 0.175 262);
+    --color-focus-halo: oklch(0.145 0.014 250);
+    --color-status-danger: oklch(0.840 0.115 22);
+    --color-status-danger-bg: oklch(0.245 0.065 25);
+    --color-status-danger-fg: oklch(0.840 0.115 22);
+    --color-status-success: oklch(0.845 0.115 150);
+    --color-status-success-bg: oklch(0.245 0.055 150);
+    --color-status-success-fg: oklch(0.845 0.115 150);
+    --color-status-warning: oklch(0.860 0.115 82);
+    --color-status-warning-bg: oklch(0.255 0.055 80);
+    --color-status-warning-fg: oklch(0.860 0.115 82);
+    --color-status-info: oklch(0.720 0.175 262);
+    --color-status-info-bg: oklch(0.240 0.075 260);
+    --color-status-info-fg: oklch(0.720 0.175 262);
+  }
+
+  @media (forced-colors: active) {
+    :where(:root) {
+      --color-surface-canvas: Canvas;
+      --color-surface-raised: Canvas;
+      --color-surface-floating: Canvas;
+      --color-text-primary: CanvasText;
+      --color-text-muted: CanvasText;
+      --color-border-subtle: CanvasText;
+      --color-border-control: ButtonBorder;
+      --color-border-focus: Highlight;
+    }
+  }
+
+  :root {
+    /* 1. Zoom-Safe Fluid Spacing & Shell Measure */
+    --space-gutter: clamp(1rem, 0.75rem + 1.5vw, 2rem);
+    --space-cluster: clamp(0.75rem, 0.6rem + 0.8vw, 1.25rem);
+    --shell-max-inline: 90rem;
+    --prose-max-inline: 65ch;
+
+    /* 2. Canonical Zoom-Safe Fluid Typography Scale */
+    --text-body: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+    --text-card-title: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+    --text-metric: clamp(1.375rem, 1.2rem + 0.9vw, 1.875rem);
+    --text-display: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+
+    /* 3. Canonical Touch & Pointer Hit-Target Floors */
+    --target-min-aa: 1.5rem;
+    --target-aa-floor: var(--target-min-aa);
+    --target-comfortable: 2.75rem;
+    --target-gap-min: 0.5rem;
+
+    /* 4. Semantic Surface & Focus Aliases bound to canonical `--color-*` */
+    --focus-ring: var(--color-border-focus);
+    --focus-halo: var(--color-focus-halo);
+    --surface-canvas: var(--color-surface-canvas);
+    --surface-card: var(--color-surface-raised);
+    --surface-subtle: var(--color-surface-subtle);
+    --ink-primary: var(--color-text-primary);
+    --ink-muted: var(--color-text-muted);
+    --border-subtle: var(--color-border-subtle);
+    --border-control: var(--color-border-control);
+    --accent-primary: var(--color-brand-primary);
+  }
+}
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  img,
+  picture,
+  video,
+  svg {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+}

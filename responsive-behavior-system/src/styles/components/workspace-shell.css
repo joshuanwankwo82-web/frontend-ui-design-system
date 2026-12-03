@@ -1,0 +1,51 @@
+/* ==========================================================================
+   Mobile-First Page Shell, Intrinsic Grids & Dynamic Viewport Units
+   - Starts single-column at 320px (WCAG 1.4.10 Reflow) with `minmax(0, 1fr)`
+     so wide children/code never trigger horizontal page overflow.
+   - Uses `svh` / `dvh` (with `vh` fallback) instead of raw `100vh`.
+   ========================================================================== */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer layout {
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-gutter, clamp(1rem, 2.5vw, 2rem));
+    padding-inline: var(--space-gutter, clamp(1rem, 3vw, 2rem));
+    max-inline-size: var(--shell-max-inline, 90rem);
+    margin-inline: auto;
+  }
+
+  /* Content-driven rem breakpoint: promotes rail beside main when space permits */
+  @media (min-width: 64rem) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+      align-items: start;
+    }
+  }
+
+  .workspace__main,
+  .workspace__rail {
+    min-inline-size: 0; /* Critical: prevents pre/table/grid blowout inside 1fr */
+  }
+
+  /* Intrinsic auto-wrapping shelf: `min(100%, 16rem)` prevents <16rem overflow */
+  .card-shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+  }
+
+  /* Mobile-chrome-safe full-height shells:
+     - `100svh` keeps hero banners from jumping as mobile address bars retract
+     - `100dvh` keeps sticky/app drawers fitted to the live visible viewport */
+  .hero-viewport-safe {
+    min-block-size: 60vh;
+    min-block-size: 60svh;
+  }
+
+  .app-pane-dvh {
+    block-size: 100vh;
+    block-size: 100dvh;
+  }
+}

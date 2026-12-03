@@ -1,0 +1,29 @@
+/* src/styles/components/base-reset.css
+ * Root 100% baseline, optical sizing, kerning, and WCAG 1.4.12 override resilience.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer base {
+  html {
+    font-size: 100%; /* Respects user agent default (typically 16px); NEVER set 62.5% */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-normal);
+    font-optical-sizing: auto;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Never lock text containers to fixed block-size in px so WCAG 1.4.12 overrides never clip */
+  p, li, dd, blockquote {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+}

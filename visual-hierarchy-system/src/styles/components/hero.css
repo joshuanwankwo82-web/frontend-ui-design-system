@@ -1,0 +1,62 @@
+/* src/styles/components/hero.css
+ * Pattern A: Hero Block — Meta -> Display Title (h1) -> Lead -> Primary CTA.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer patterns {
+  .hero-block {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: var(--measure);
+    background: var(--surface-page);
+    color: var(--ink-primary);
+  }
+
+  .hero-block__title {
+    font-size: var(--text-display);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-display);
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .hero-block__lead {
+    font-size: var(--text-heading);
+    font-weight: var(--weight-regular);
+    line-height: 1.35;
+    color: var(--ink-secondary);
+    margin: 0;
+  }
+
+  .hero-block__meta {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--ink-secondary);
+  }
+
+  .cta-primary {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem; /* >= 44px touch target */
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .cta-primary:hover {
+    background: var(--accent-primary-hover);
+  }
+
+  .cta-primary:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+}

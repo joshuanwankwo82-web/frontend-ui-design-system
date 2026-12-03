@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Compositor-Safe Micro-Interactions (transform & opacity only — zero CLS)
+   ========================================================================== */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer motion {
+  .micro-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-control);
+    background: var(--surface-card);
+    color: var(--ink-primary);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    /* Explicitly list properties — NEVER use `transition: all` */
+    transition:
+      background-color var(--duration-micro) var(--ease-out-ui),
+      border-color var(--duration-micro) var(--ease-out-ui),
+      transform var(--duration-press) var(--ease-out-ui);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .micro-btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .micro-btn--lift:hover {
+        transform: translateY(-2px);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .micro-btn:active {
+      transform: scale(0.98);
+    }
+  }
+
+  .micro-btn:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-halo);
+  }
+
+  /* Disclosure chevron rotation on compositor thread */
+  .micro-chevron {
+    display: inline-block;
+    transition: transform var(--duration-micro) var(--ease-enter);
+  }
+
+  [aria-expanded="true"] .micro-chevron,
+  [ data-open="true" ] .micro-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Continuous spinner: MUST use `linear` (never `ease`) to avoid 360deg hitch */
+  .micro-spinner {
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 9999px;
+    animation: micro-spin var(--duration-continuous) var(--ease-linear) infinite;
+  }
+
+  @keyframes micro-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .micro-btn,
+    .micro-chevron {
+      transition-duration: 0.01ms !important;
+    }
+
+    .micro-spinner {
+      animation-duration: 2.4s;
+    }
+  }
+}

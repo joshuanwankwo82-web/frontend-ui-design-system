@@ -1,0 +1,55 @@
+/* src/styles/tokens/primitives.css
+ * Tier 1 — Perceptually uniform OKLCH Primitive Palette (aligned 1:1 with Layer 6 DTCG primitives).
+ * RULE: Components NEVER reference primitive tokens directly. Only semantic tokens map these.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer tokens {
+  :root {
+    --white: oklch(1 0 0);
+    --black: oklch(0 0 0);
+
+    /* Cool brand-tinted neutral ramp (hue 250) */
+    --gray-50: oklch(0.985 0.002 250);
+    --gray-100: oklch(0.965 0.004 250);
+    --gray-200: oklch(0.925 0.006 250);
+    --gray-300: oklch(0.865 0.008 250);
+    --gray-400: oklch(0.630 0.012 250);
+    --gray-500: oklch(0.540 0.014 250);
+    --gray-600: oklch(0.510 0.014 250);
+    --gray-700: oklch(0.395 0.015 250);
+    --gray-800: oklch(0.285 0.016 250);
+    --gray-900: oklch(0.210 0.016 250);
+    --gray-950: oklch(0.145 0.014 250);
+
+    /* Brand primary (Blue, hue 262) & secondary (Violet, hue 295) */
+    --blue-100: oklch(0.950 0.035 255);
+    --blue-400: oklch(0.720 0.175 262);
+    --blue-500: oklch(0.660 0.185 262);
+    --blue-600: oklch(0.545 0.215 262);
+    --blue-700: oklch(0.475 0.205 262);
+    --blue-800: oklch(0.420 0.155 258);
+
+    --violet-100: oklch(0.950 0.040 295);
+    --violet-400: oklch(0.735 0.165 295);
+    --violet-600: oklch(0.540 0.220 295);
+    --violet-700: oklch(0.470 0.205 295);
+
+    /* Semantic status primitives (Success, Warning, Error) */
+    --green-100: oklch(0.955 0.045 150);
+    --green-300: oklch(0.845 0.115 150);
+    --green-700: oklch(0.480 0.140 150);
+    --green-800: oklch(0.395 0.115 150);
+    --green-950: oklch(0.245 0.055 150);
+
+    --amber-100: oklch(0.955 0.055 85);
+    --amber-300: oklch(0.860 0.115 82);
+    --amber-800: oklch(0.420 0.110 75);
+    --amber-950: oklch(0.255 0.055 80);
+
+    --red-100: oklch(0.950 0.045 25);
+    --red-300: oklch(0.840 0.115 22);
+    --red-700: oklch(0.505 0.195 25);
+    --red-950: oklch(0.245 0.065 25);
+  }
+}

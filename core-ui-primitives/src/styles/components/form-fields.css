@@ -1,0 +1,60 @@
+/* src/styles/components/form-fields.css
+ * Primitive 2: Explicit <label>, Mobile-Zoom-Safe Inputs & Accessible Validation.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .field {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--prim-ink);
+  }
+
+  .field__hint {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--prim-ink-muted);
+  }
+
+  .field :is(input, select, textarea) {
+    inline-size: 100%;
+    min-block-size: var(--target-comfortable); /* 44px touch target */
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--prim-border-control); /* >= 3:1 WCAG 1.4.11 */
+    border-radius: var(--prim-radius-sm);
+    background: var(--prim-surface);
+    color: var(--prim-ink);
+    font: inherit;
+    font-size: 1rem; /* >= 16px prevents iOS Safari forced viewport zoom on focus */
+  }
+
+  .field :is(input, select, textarea):focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  .field :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--status-danger-solid);
+    border-width: 2px;
+  }
+
+  .field__error {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--status-danger-fg);
+  }
+
+  .field__error[hidden] {
+    display: none;
+  }
+}

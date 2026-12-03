@@ -1,0 +1,110 @@
+/* src/styles/components/buttons-and-badges.css
+ * Primitives 1 & 7: Canonical `.ds-btn` (and `.btn` alias) Native <button> Controls & Non-Color-Only Badges.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  :is(.ds-btn, .btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: var(--target-comfortable); /* 44px touch target */
+    min-inline-size: var(--target-comfortable);
+    padding-block: 0.5rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--prim-radius-sm);
+    background: var(--color-surface-raised);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.ds-btn, .btn):not(:disabled):not([aria-disabled="true"]):hover {
+      background: var(--color-surface-subtle);
+    }
+  }
+
+  :is(.ds-btn[data-variant="primary"], .btn--primary) {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-primary);
+    color: var(--color-text-on-brand);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.ds-btn[data-variant="primary"], .btn--primary):not(:disabled):not([aria-disabled="true"]):hover {
+      border-color: var(--color-brand-primary-hover);
+      background: var(--color-brand-primary-hover);
+    }
+  }
+
+  :is(.ds-btn[data-variant="danger"], .btn--danger) {
+    border-color: var(--color-status-danger);
+    background: var(--color-status-danger);
+    color: var(--color-text-on-brand);
+  }
+
+  /* Toggle button state via aria-pressed */
+  :is(.ds-btn, .btn)[aria-pressed="true"] {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-primary);
+    color: var(--color-text-on-brand);
+  }
+
+  :is(.ds-btn, .btn):disabled,
+  :is(.ds-btn, .btn)[aria-disabled="true"] {
+    opacity: 0.56;
+    cursor: not-allowed;
+  }
+
+  :is(.ds-btn, .btn):focus-visible {
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-focus-halo);
+  }
+
+  /* Concise Status Badges: 1-2 words + subtle border + decorative dot (aria-hidden="true") */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.55rem;
+    border-radius: var(--prim-radius-pill);
+    border: 1px solid transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .badge__dot {
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .badge--active {
+    background: var(--status-active-bg);
+    color: var(--status-active-fg);
+    border-color: var(--status-active-border);
+  }
+
+  .badge--pending {
+    background: var(--status-pending-bg);
+    color: var(--status-pending-fg);
+    border-color: var(--status-pending-border);
+  }
+
+  .badge--danger {
+    background: var(--status-danger-bg);
+    color: var(--status-danger-fg);
+    border-color: var(--status-danger-border);
+  }
+}

@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Top-Layer Slide-Over Drawer (`[popover]` & `<dialog>`)
+   - Uses `@starting-style` + `transition-behavior: allow-discrete` + `overlay`
+   - Keeps `transition-behavior` separate from shorthand so older browsers
+     never drop the entire `transition` declaration
+   - Supports `[data-closing]` fallback hook for engines without `overlay` exit
+   ========================================================================== */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer motion {
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    inline-size: min(22rem, 88vw);
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 1.25rem;
+    border: 0;
+    border-inline-start: 1px solid var(--border-subtle, #e2e8f0);
+    background: var(--surface-card, #ffffff);
+    color: var(--ink-primary, #0f172a);
+    box-shadow: -12px 0 32px rgb(15 23 42 / 0.16);
+
+    /* Closed / Exit destination state */
+    opacity: 0;
+    transform: translateX(100%);
+
+    transition-property: transform, opacity, display, overlay;
+    transition-duration:
+      var(--duration-exit, 190ms),
+      var(--duration-exit, 190ms),
+      var(--duration-exit, 190ms),
+      var(--duration-exit, 190ms);
+    transition-timing-function: var(--ease-exit, cubic-bezier(0.4, 0, 1, 1));
+    /* Declared after shorthand/longhands so older parsers never discard transitions */
+    transition-behavior: allow-discrete;
+  }
+
+  /* Open settled state (excluded when JS progressive exit sets [data-closing]) */
+  .drawer:is(:popover-open, [open]):not([data-closing]) {
+    opacity: 1;
+    transform: translateX(0);
+    transition-duration:
+      var(--duration-enter, 240ms),
+      200ms,
+      var(--duration-enter, 240ms),
+      var(--duration-enter, 240ms);
+    transition-timing-function:
+      var(--ease-enter, cubic-bezier(0.22, 1, 0.36, 1)),
+      var(--ease-out-ui, ease-out),
+      linear,
+      linear;
+  }
+
+  /* MUST appear AFTER open-state rule (equal specificity) */
+  @starting-style {
+    .drawer:is(:popover-open, [open]) {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  /* Top-layer ::backdrop scrim transition */
+  .drawer::backdrop {
+    background-color: transparent;
+    transition-property: background-color, opacity, display, overlay;
+    transition-duration: 220ms;
+    transition-timing-function: var(--ease-out-ui, ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  .drawer:is(:popover-open, [open]):not([data-closing])::backdrop {
+    background-color: var(--backdrop-scrim, rgb(15 23 42 / 0.42));
+  }
+
+  @starting-style {
+    .drawer:is(:popover-open, [open])::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  .drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block-end: 0.875rem;
+    border-block-end: 1px solid var(--border-subtle, #e2e8f0);
+  }
+
+  /* Vestibular safety: eliminate spatial slide; keep crisp opacity dissolve or instant state */
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer:is(:popover-open, [open]),
+    .drawer::backdrop {
+      transform: none !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

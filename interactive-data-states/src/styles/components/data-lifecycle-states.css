@@ -1,0 +1,84 @@
+/* src/styles/components/data-lifecycle-states.css
+ * Async Data Region States: Layout-Stable Skeletons, Actionable Empty States & Error Recovery.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer states {
+  .data-region {
+    position: relative;
+    min-block-size: 12rem;
+  }
+
+  /* 1. Loading State: Layout-matched skeleton placeholders prevent CLS */
+  .skeleton-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .skeleton-list[hidden],
+  .state-card[hidden],
+  .data-list[hidden] {
+    display: none !important;
+  }
+
+  .skeleton-row {
+    block-size: 3.5rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(
+      90deg,
+      var(--skeleton-base) 25%,
+      var(--skeleton-highlight) 50%,
+      var(--skeleton-base) 75%
+    );
+    background-size: 200% 100%;
+    animation: state-shimmer 1.4s ease-in-out infinite;
+  }
+
+  /* 2. Empty State: Explains WHY view is empty + concrete primary recovery/creation CTA */
+  .state-card {
+    padding: 1.75rem 1.5rem;
+    border: 1px solid var(--state-border);
+    border-radius: 0.75rem;
+    background: var(--state-surface);
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 0.625rem;
+  }
+
+  .state-card h3 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .state-card p {
+    margin: 0;
+    max-inline-size: 46ch;
+    color: var(--state-ink-muted);
+    font-size: 0.9375rem;
+  }
+
+  /* 3. Error State: Non-color cues (icon + border + copy) + reassuring recovery action */
+  .state-card--error {
+    border-color: var(--state-error-border);
+    border-width: 1.5px;
+    background: var(--state-error-bg);
+    color: var(--state-error-fg);
+  }
+
+  .state-card--error p {
+    color: inherit;
+  }
+
+  @keyframes state-shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-row {
+      animation: none;
+      background: var(--skeleton-base);
+    }
+  }
+}

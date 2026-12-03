@@ -1,0 +1,44 @@
+/* src/styles/components/media-scrim.css
+ * Pattern E: Worst-Case Contrast Protection Over Photography & Gradients.
+ * Guarantees >= 4.5:1 text legibility regardless of bright underlying imagery.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .media-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    min-block-size: 14rem;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+    color: #ffffff; /* Locked light ink paired with dark scrim */
+  }
+
+  .media-banner__art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .media-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    /* Multi-stop dark scrim guarantees >= 7:1 contrast in text zone even over pure white */
+    background: linear-gradient(
+      to top,
+      oklch(0.145 0.014 250 / 0.90) 0%,
+      oklch(0.145 0.014 250 / 0.68) 55%,
+      oklch(0.145 0.014 250 / 0.20) 100%
+    );
+  }
+
+  .media-banner__content {
+    position: relative;
+    z-index: 2;
+    max-inline-size: 52ch;
+  }
+}

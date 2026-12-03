@@ -1,0 +1,32 @@
+/* src/styles/components/skip-link.css
+ * WCAG 2.2 SC 2.4.1 Bypass Blocks — visually hidden until keyboard focus enters.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer patterns {
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: var(--z-skip-link);
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+    transition: transform 140ms ease;
+  }
+
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    outline: 3px solid var(--ink-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skip-link { transition: none; }
+  }
+}

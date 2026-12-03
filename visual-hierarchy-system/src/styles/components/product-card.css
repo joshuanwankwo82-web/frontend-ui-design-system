@@ -1,0 +1,44 @@
+/* src/styles/components/product-card.css
+ * Pattern E: Commerce Card Hierarchy — Media -> Title -> Price Accent -> Quiet Meta -> Action.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer patterns {
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-6);
+  }
+
+  .product-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--line-subtle);
+    border-radius: 0.875rem;
+    background: var(--surface-page);
+  }
+
+  .product-card__title {
+    font-size: var(--text-subheading);
+    font-weight: var(--weight-bold);
+  }
+
+  .product-card__price {
+    font-size: var(--text-heading);
+    font-weight: var(--weight-bold);
+    color: var(--accent-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .product-card__meta {
+    font-size: var(--text-meta);
+    color: var(--ink-secondary);
+  }
+
+  .product-card__cta {
+    margin-block-start: auto;
+  }
+}

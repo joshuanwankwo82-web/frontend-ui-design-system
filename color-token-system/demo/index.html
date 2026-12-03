@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Two-Tier OKLCH Color Token System — Interactive Production Demo</title>
+<style>
+  /* ==========================================================================
+     1. TIER 1: PRIMITIVE PALETTE (Perceptually Uniform OKLCH)
+     ========================================================================== */
+  :root {
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --brand-hue: 262;
+    --secondary-hue: 295;
+
+    --white: #ffffff;
+    --gray-50: oklch(0.985 0.002 250);
+    --gray-100: oklch(0.965 0.004 250);
+    --gray-200: oklch(0.925 0.006 250);
+    --gray-300: oklch(0.865 0.008 250);
+    --gray-400: oklch(0.630 0.012 250);
+    --gray-600: oklch(0.510 0.014 250);
+    --gray-800: oklch(0.285 0.016 250);
+    --gray-900: oklch(0.210 0.016 250);
+    --gray-950: oklch(0.145 0.014 250);
+
+    --blue-100: oklch(0.950 0.035 255);
+    --blue-400: oklch(0.720 0.175 var(--brand-hue));
+    --blue-500: oklch(0.660 0.185 var(--brand-hue));
+    --blue-600: oklch(0.545 0.215 var(--brand-hue));
+    --blue-700: oklch(0.475 0.205 var(--brand-hue));
+    --blue-800: oklch(0.420 0.155 258);
+
+    --violet-100: oklch(0.950 0.040 var(--secondary-hue));
+    --violet-400: oklch(0.735 0.165 var(--secondary-hue));
+    --violet-600: oklch(0.540 0.220 var(--secondary-hue));
+
+    --green-100: oklch(0.955 0.045 150);
+    --green-300: oklch(0.845 0.115 150);
+    --green-800: oklch(0.395 0.115 150);
+    --green-950: oklch(0.245 0.055 150);
+
+    --amber-100: oklch(0.955 0.055 85);
+    --amber-300: oklch(0.860 0.115 82);
+    --amber-800: oklch(0.420 0.110 75);
+    --amber-950: oklch(0.255 0.055 80);
+
+    --red-100: oklch(0.950 0.045 25);
+    --red-300: oklch(0.840 0.115 22);
+    --red-700: oklch(0.505 0.195 25);
+    --red-950: oklch(0.245 0.065 25);
+  }
+
+  /* ==========================================================================
+     2. TIER 2: SEMANTIC INTENT TOKENS (Light / Dark / High-Contrast)
+     ========================================================================== */
+  :root,
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg-canvas: var(--gray-50);
+    --bg-surface: var(--white);
+    --bg-surface-raised: var(--gray-100);
+    --border-subtle: var(--gray-300);
+    --border-control: var(--gray-400);
+
+    --text-primary: var(--gray-950);
+    --text-secondary: var(--gray-600);
+
+    --brand-primary: var(--blue-600);
+    --brand-primary-hover: var(--blue-700);
+    --brand-secondary: var(--violet-600);
+    --brand-secondary-subtle: var(--violet-100);
+    --text-on-brand: var(--white);
+    --focus-ring: var(--brand-primary);
+
+    --status-success-bg: var(--green-100);
+    --status-success-border: var(--green-800);
+    --status-success-fg: var(--green-800);
+
+    --status-warning-bg: var(--amber-100);
+    --status-warning-border: var(--amber-800);
+    --status-warning-fg: var(--amber-800);
+
+    --status-error-bg: var(--red-100);
+    --status-error-border: var(--red-700);
+    --status-error-fg: var(--red-700);
+
+    --status-info-bg: var(--blue-100);
+    --status-info-border: var(--blue-800);
+    --status-info-fg: var(--blue-800);
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg-canvas: var(--gray-950);
+    --bg-surface: var(--gray-900);
+    --bg-surface-raised: var(--gray-800);
+    --border-subtle: oklch(0.320 0.014 250);
+    --border-control: oklch(0.540 0.014 250);
+
+    --text-primary: var(--gray-50);
+    --text-secondary: oklch(0.740 0.010 250);
+
+    --brand-primary: var(--blue-500);
+    --brand-primary-hover: var(--blue-400);
+    --brand-secondary: var(--violet-400);
+    --brand-secondary-subtle: oklch(0.255 0.055 var(--secondary-hue));
+    --text-on-brand: var(--gray-950);
+    --focus-ring: var(--blue-400);
+
+    --status-success-bg: var(--green-950);
+    --status-success-border: var(--green-300);
+    --status-success-fg: var(--green-300);
+
+    --status-warning-bg: var(--amber-950);
+    --status-warning-border: var(--amber-300);
+    --status-warning-fg: var(--amber-300);
+
+    --status-error-bg: var(--red-950);
+    --status-error-border: var(--red-300);
+    --status-error-fg: var(--red-300);
+
+    --status-info-bg: oklch(0.245 0.055 255);
+    --status-info-border: oklch(0.845 0.095 252);
+    --status-info-fg: oklch(0.845 0.095 252);
+  }
+
+  [data-theme="high-contrast"] {
+    color-scheme: dark;
+    --bg-canvas: #000000;
+    --bg-surface: #0a0a0a;
+    --bg-surface-raised: #141414;
+    --border-subtle: #ffffff;
+    --border-control: #ffffff;
+
+    --text-primary: #ffffff;
+    --text-secondary: #f1f5f9;
+
+    --brand-primary: #fde047;
+    --brand-primary-hover: #fef08a;
+    --brand-secondary: #7dd3fc;
+    --brand-secondary-subtle: #082f49;
+    --text-on-brand: #000000;
+    --focus-ring: #fde047;
+
+    --status-success-bg: #052e16;
+    --status-success-border: #86efac;
+    --status-success-fg: #bbf7d0;
+
+    --status-warning-bg: #422006;
+    --status-warning-border: #fde047;
+    --status-warning-fg: #fef08a;
+
+    --status-error-bg: #450a0a;
+    --status-error-border: #fca5a5;
+    --status-error-fg: #fecaca;
+
+    --status-info-bg: #082f49;
+    --status-info-border: #7dd3fc;
+    --status-info-fg: #bae6fd;
+  }
+
+  /* Vision simulation filters */
+  body[data-vision="deuteranopia"] main { filter: url(#filter-deuteranopia); }
+  body[data-vision="protanopia"] main { filter: url(#filter-protanopia); }
+  body[data-vision="achromatopsia"] main { filter: grayscale(100%); }
+
+  /* ==========================================================================
+     3. BASE & STICKY INSPECTOR BAR
+     ========================================================================== */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  h1, h2, h3 { margin: 0; line-height: 1.25; }
+  p { margin: 0; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background-color: var(--bg-surface-raised);
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .inspector-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--bg-surface);
+    border-block-end: 1px solid var(--border-subtle);
+    padding: 0.75rem clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .inspector-bar__inner {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .inspector-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .inspector-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .seg-btn,
+  .vision-select {
+    min-block-size: 2.35rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-control);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .seg-btn[aria-pressed="true"] {
+    background-color: var(--brand-primary);
+    color: var(--text-on-brand);
+    border-color: var(--brand-primary);
+  }
+
+  .seg-btn:focus-visible,
+  .vision-select:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* ==========================================================================
+     4. LAYOUT & COMPONENT PATTERNS A-E
+     ========================================================================== */
+  .container {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    padding: 2rem clamp(1rem, 2.5vw, 2rem) 4rem;
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .section-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.875rem;
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .section-head {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .subcopy {
+    color: var(--text-secondary);
+    max-inline-size: 68ch;
+    font-size: 0.9375rem;
+  }
+
+  /* OKLCH Neutral Ramp Swatches */
+  .ramp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .swatch {
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    font-size: 0.75rem;
+  }
+
+  .swatch__chip {
+    block-size: 2.75rem;
+  }
+
+  .swatch__meta {
+    padding: 0.35rem 0.5rem;
+    font-family: var(--font-mono);
+  }
+
+  /* Pattern A: Surfaces & color-mix() */
+  .surface-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+
+  .surface-demo {
+    padding: 1.15rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .surface-demo--canvas { background-color: var(--bg-canvas); }
+  .surface-demo--card { background-color: var(--bg-surface); }
+  .surface-demo--raised { background-color: var(--bg-surface-raised); }
+  .surface-demo--tinted {
+    background-color: var(--bg-surface);
+  }
+
+  @supports (background-color: color-mix(in oklch, #000, #fff)) {
+    .surface-demo--tinted {
+      background-color: color-mix(in oklch, var(--bg-surface) 90%, var(--brand-primary) 10%);
+      border-color: color-mix(in oklch, var(--border-subtle) 70%, var(--brand-primary) 30%);
+    }
+  }
+
+  /* Pattern B: Brand Primary vs Secondary Actions */
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.625rem 1.15rem;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background-color: var(--brand-primary);
+    color: var(--text-on-brand);
+    border: 1px solid transparent;
+  }
+
+  .btn-primary:hover {
+    background-color: color-mix(in oklch, var(--brand-primary) 88%, black 12%);
+  }
+
+  .btn-secondary {
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+  }
+
+  .btn-secondary:hover { background-color: var(--bg-surface-raised); }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .badge-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--brand-secondary-subtle);
+    color: var(--text-primary);
+    border: 1px solid var(--brand-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  /* Pattern C: Status Trios with Non-Color Redundancy */
+  .alerts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 0.875rem;
+  }
+
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    border-inline-start-width: 4px;
+    font-size: 0.9rem;
+  }
+
+  .alert svg { flex: none; margin-block-start: 0.15rem; }
+  .alert--success { background-color: var(--status-success-bg); border-color: var(--status-success-border); color: var(--status-success-fg); }
+  .alert--warning { background-color: var(--status-warning-bg); border-color: var(--status-warning-border); border-inline-start-style: dashed; color: var(--status-warning-fg); }
+  .alert--error { background-color: var(--status-error-bg); border-color: var(--status-error-border); border-inline-start-width: 6px; color: var(--status-error-fg); }
+  .alert--info { background-color: var(--status-info-bg); border-color: var(--status-info-border); color: var(--status-info-fg); }
+
+  /* Pattern D: Accessible Forms */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .field { display: grid; gap: 0.375rem; }
+  .field label { font-size: 0.875rem; font-weight: 600; }
+  .field input {
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-control);
+    border-radius: 0.5rem;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+  }
+  .field input::placeholder { color: var(--text-secondary); opacity: 1; }
+  .field input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .field input[aria-invalid="true"] { border-color: var(--status-error-border); border-width: 2px; }
+  .field__error { font-size: 0.8125rem; font-weight: 600; color: var(--status-error-fg); }
+
+  /* Pattern E: Media Scrim */
+  .media-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    min-block-size: 12rem;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+    color: #ffffff;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .media-banner__art {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    z-index: 0;
+  }
+
+  .media-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      to top,
+      oklch(0.145 0.014 250 / 0.92) 0%,
+      oklch(0.145 0.014 250 / 0.70) 55%,
+      oklch(0.145 0.014 250 / 0.15) 100%
+    );
+  }
+
+  .media-banner__body { position: relative; z-index: 2; max-inline-size: 56ch; display: grid; gap: 0.35rem; }
+
+  /* Contrast Audit Table */
+  .audit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 0.65rem;
+  }
+
+  .audit-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.5rem;
+    background-color: var(--bg-surface-raised);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.8125rem;
+  }
+
+  .audit-ratio {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    background-color: var(--status-success-bg);
+    color: var(--status-success-fg);
+    border: 1px solid var(--status-success-border);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body data-vision="normal">
+  <!-- Embedded SVG Color-Vision Deficiency Matrices -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="filter-deuteranopia">
+        <feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/>
+      </filter>
+      <filter id="filter-protanopia">
+        <feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Sticky Theme & Accessibility Vision Simulator Toolbar -->
+  <header class="inspector-bar">
+    <div class="inspector-bar__inner">
+      <div class="inspector-group" role="group" aria-label="Theme mode">
+        <span class="inspector-label">Theme:</span>
+        <button type="button" class="seg-btn" data-set-theme="light" aria-pressed="true">Light</button>
+        <button type="button" class="seg-btn" data-set-theme="dark" aria-pressed="false">Dark</button>
+        <button type="button" class="seg-btn" data-set-theme="high-contrast" aria-pressed="false">High Contrast</button>
+      </div>
+
+      <div class="inspector-group">
+        <label class="inspector-label" for="hue-slider">Brand OKLCH Hue (<span id="hue-val">262</span>°):</label>
+        <input type="range" id="hue-slider" min="0" max="360" value="262">
+      </div>
+
+      <div class="inspector-group">
+        <label class="inspector-label" for="vision-select">Vision Check (SC 1.4.1):</label>
+        <select id="vision-select" class="vision-select">
+          <option value="normal">Normal Color Vision</option>
+          <option value="deuteranopia">Deuteranopia (Red-Green)</option>
+          <option value="protanopia">Protanopia (Red-Weak)</option>
+          <option value="achromatopsia">Monochrome (Zero Hue)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <header class="section-head">
+      <p class="eyebrow">Two-Tier OKLCH Token Architecture</p>
+      <h1 style="font-size: clamp(1.75rem, 2.5vw + 1rem, 2.5rem);">Primitives → Semantic Intent → Contrast-Verified UI</h1>
+      <p class="subcopy">Components consume semantic tokens exclusively (<code>--bg-surface</code>, <code>--text-primary</code>, <code>--brand-primary</code>, <code>--status-*-fg</code>)—never raw hex codes. Switch themes, rotate the OKLCH brand hue, or enable Monochrome vision above.</p>
+    </header>
+
+    <!-- LIVE WCAG 2.2 LUMINANCE MATRIX -->
+    <section class="section-card" aria-labelledby="audit-heading">
+      <div class="section-head">
+        <p class="eyebrow">Automated Token Gate</p>
+        <h2 id="audit-heading">Live WCAG 2.2 Semantic Contrast Matrix</h2>
+      </div>
+      <div class="audit-grid" id="audit-matrix"></div>
+    </section>
+
+    <!-- PATTERN A: NEUTRAL SURFACES & COLOR-MIX -->
+    <section class="section-card" aria-labelledby="surfaces-heading">
+      <div class="section-head">
+        <p class="eyebrow">Pattern A · Neutral Backbone (~60–90% of UI) &amp; Runtime color-mix()</p>
+        <h2 id="surfaces-heading">Perceptual OKLCH Neutral Ramp &amp; Layered Surfaces</h2>
+        <p class="subcopy">Subtly tinted toward cool slate (hue <code>250</code>), avoiding pure <code>#000000</code> halation in dark mode while deriving brand-tinted cards via <code>color-mix(in oklch, ...)</code>.</p>
+      </div>
+
+      <div class="ramp-grid">
+        <div class="swatch"><div class="swatch__chip" style="background: var(--gray-50);"></div><div class="swatch__meta">gray-50</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background: var(--gray-100);"></div><div class="swatch__meta">gray-100</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background: var(--gray-300);"></div><div class="swatch__meta">gray-300</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background: var(--gray-400);"></div><div class="swatch__meta">gray-400</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background: var(--gray-600);"></div><div class="swatch__meta">gray-600</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background: var(--gray-800);"></div><div class="swatch__meta">gray-800</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background: var(--gray-900);"></div><div class="swatch__meta">gray-900</div></div>
+        <div class="swatch"><div class="swatch__chip" style="background: var(--gray-950);"></div><div class="swatch__meta">gray-950</div></div>
+      </div>
+
+      <div class="surface-grid">
+        <div class="surface-demo surface-demo--canvas">
+          <strong>1. Canvas (<code>--bg-canvas</code>)</strong>
+          <span class="subcopy">Base app backdrop</span>
+        </div>
+        <div class="surface-demo surface-demo--card">
+          <strong>2. Surface (<code>--bg-surface</code>)</strong>
+          <span class="subcopy">Primary card container</span>
+        </div>
+        <div class="surface-demo surface-demo--raised">
+          <strong>3. Raised (<code>--bg-surface-raised</code>)</strong>
+          <span class="subcopy">Hover / nested well</span>
+        </div>
+        <div class="surface-demo surface-demo--tinted">
+          <strong>4. OKLCH Mix (90% surface + 10% brand)</strong>
+          <span class="subcopy">Auto-adapts to theme &amp; hue slider</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN B: BRAND PRIMARY VS SECONDARY -->
+    <section class="section-card" aria-labelledby="brand-heading">
+      <div class="section-head">
+        <p class="eyebrow">Pattern B · Brand Hierarchy</p>
+        <h2 id="brand-heading">Primary CTA vs. Non-Competing Secondary Accents</h2>
+        <p class="subcopy">Primary brand color owns the single main CTA and focus ring; secondary accents support tags and metadata without splitting visual attention.</p>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-primary">Deploy Production Tokens</button>
+        <button type="button" class="btn-secondary">Export W3C JSON</button>
+        <span class="badge-secondary">✦ Secondary Accent Tag (<code>--brand-secondary</code>)</span>
+      </div>
+    </section>
+
+    <!-- PATTERN C: SEMANTIC STATUS TRIOS -->
+    <section class="section-card" aria-labelledby="status-heading">
+      <div class="section-head">
+        <p class="eyebrow">Pattern C · Semantic Status Trios &amp; WCAG 1.4.1 Non-Color Redundancy</p>
+        <h2 id="status-heading">Coordinated Surface, Border &amp; Foreground Trios</h2>
+        <p class="subcopy">Switch Vision Check to <strong>Monochrome</strong> above: icons, explicit status prefixes, and solid/dashed/thick border geometry preserve 100% meaning without hue.</p>
+      </div>
+
+      <div class="alerts-grid">
+        <div class="alert alert--success" role="status">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M6.5 10.2L8.9 12.6L13.8 7.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><strong>Success:</strong> All 24 semantic token pairs passed CI contrast verification.</div>
+        </div>
+
+        <div class="alert alert--warning" role="status">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3L18 17H2L10 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8.5V12M10 14.5H10.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <div><strong>Warning:</strong> Legacy hardcoded hex detected in 2 deprecated chart widgets.</div>
+        </div>
+
+        <div class="alert alert--error" role="alert">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3" stroke="currentColor" stroke-width="2"/><path d="M7 7L13 13M13 7L7 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <div><strong>Error:</strong> Build blocked — custom badge contrast (3.8:1) is below 4.5:1 AA minimum.</div>
+        </div>
+
+        <div class="alert alert--info" role="status">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M10 9V14M10 6.5H10.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <div><strong>Info:</strong> Native <code>color-scheme: light dark</code> syncs OS scrollbars and form chrome.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN D: ACCESSIBLE FORMS & PLACEHOLDER TRAP -->
+    <section class="section-card" aria-labelledby="forms-heading">
+      <div class="section-head">
+        <p class="eyebrow">Pattern D · Form Controls &amp; SC 1.4.11 Non-Text Contrast</p>
+        <h2 id="forms-heading">3:1 Control Boundaries, Opaque Placeholders &amp; Error States</h2>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="token-namespace">Token Namespace</label>
+          <input id="token-namespace" type="text" placeholder="e.g. acme.ui.semantic">
+        </div>
+        <div class="field">
+          <label for="token-contrast">Minimum Text Contrast Target</label>
+          <input id="token-contrast" type="text" value="2.9:1" aria-invalid="true" aria-describedby="contrast-err">
+          <span id="contrast-err" class="field__error">✕ Must be at least 4.5:1 for normal text (WCAG 1.4.3 AA).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN E: WORST-CASE MEDIA SCRIM -->
+    <section class="section-card" aria-labelledby="scrim-heading">
+      <div class="section-head">
+        <p class="eyebrow">Pattern E · Text Over Dynamic Media</p>
+        <h2 id="scrim-heading">OKLCH Multi-Stop Scrim Over High-Key Artwork</h2>
+      </div>
+      <div class="media-banner">
+        <svg class="media-banner__art" viewBox="0 0 800 240" preserveAspectRatio="none" aria-hidden="true">
+          <rect width="800" height="240" fill="#f8fafc"/>
+          <circle cx="150" cy="70" r="130" fill="#fde047"/>
+          <circle cx="420" cy="120" r="150" fill="#ffffff"/>
+          <circle cx="670" cy="80" r="140" fill="#93c5fd"/>
+        </svg>
+        <div class="media-banner__body">
+          <h3 style="font-size: 1.35rem;">Readable even over pure white &amp; bright yellow highlights</h3>
+          <p style="color: #e2e8f0; font-size: 0.9375rem;">An explicit <code>oklch(0.145 0.014 250 / 0.92)</code> gradient scrim protects worst-case pixel contrast where automated flat-background checkers would miss failures.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Sample actual browser-computed colors via a 1x1 canvas context so oklch(), hex, and color() all resolve accurately!
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = 1;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      function cssColorToLinearRgb(cssValue) {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = '#000000';
+        ctx.fillStyle = cssValue.trim();
+        ctx.fillRect(0, 0, 1, 1);
+        const data = ctx.getImageData(0, 0, 1, 1).data;
+        return [data[0], data[1], data[2]].map(function (v) {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+      }
+
+      function luminance(lin) {
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+      }
+
+      function computeRatio(fgCss, bgCss) {
+        const l1 = luminance(cssColorToLinearRgb(fgCss));
+        const l2 = luminance(cssColorToLinearRgb(bgCss));
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
+      const PAIRS = [
+        { name: '--text-primary / --bg-surface', fg: '--text-primary', bg: '--bg-surface', min: 4.5 },
+        { name: '--text-secondary / --bg-surface', fg: '--text-secondary', bg: '--bg-surface', min: 4.5 },
+        { name: '--border-control / --bg-surface', fg: '--border-control', bg: '--bg-surface', min: 3.0 },
+        { name: '--text-on-brand / --brand-primary', fg: '--text-on-brand', bg: '--brand-primary', min: 4.5 },
+        { name: '--status-success-fg / bg', fg: '--status-success-fg', bg: '--status-success-bg', min: 4.5 },
+        { name: '--status-error-fg / bg', fg: '--status-error-fg', bg: '--status-error-bg', min: 4.5 }
+      ];
+
+      function renderAudit() {
+        const styles = getComputedStyle(document.documentElement);
+        const matrix = document.getElementById('audit-matrix');
+        matrix.innerHTML = PAIRS.map(function (p) {
+          const fg = styles.getPropertyValue(p.fg);
+          const bg = styles.getPropertyValue(p.bg);
+          const r = computeRatio(fg, bg);
+          const badge = r >= 7 ? 'AAA' : (r >= p.min ? 'AA' : 'LOW');
+          return '<div class="audit-item">' +
+            '<span><code>' + p.name + '</code></span>' +
+            '<span class="audit-ratio">' + r.toFixed(2) + ':1 · ' + badge + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const mode = btn.getAttribute('data-set-theme');
+          document.documentElement.setAttribute('data-theme', mode);
+          document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          renderAudit();
+        });
+      });
+
+      const hueSlider = document.getElementById('hue-slider');
+      const hueVal = document.getElementById('hue-val');
+      hueSlider.addEventListener('input', function () {
+        hueVal.textContent = hueSlider.value;
+        document.documentElement.style.setProperty('--brand-hue', hueSlider.value);
+        renderAudit();
+      });
+
+      const visionSelect = document.getElementById('vision-select');
+      visionSelect.addEventListener('change', function () {
+        document.body.setAttribute('data-vision', visionSelect.value);
+      });
+
+      renderAudit();
+    })();
+  </script>
+</body>
+</html>

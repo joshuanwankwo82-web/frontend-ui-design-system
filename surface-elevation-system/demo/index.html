@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface &amp; Elevation Engineering System — Interactive Lab</title>
+<style>
+  /* ==========================================================================
+     1. SURFACE, BORDER, RADIUS & LAYERED ELEVATION TOKENS (LIGHT + DARK)
+     ========================================================================== */
+  :root {
+    color-scheme: light;
+
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.375rem;   /* 6px — inputs, chips */
+    --radius-md: 0.75rem;    /* 12px — cards */
+    --radius-lg: 1rem;       /* 16px — dialogs, sheets */
+    --radius-xl: 1.5rem;     /* 24px — hero shells */
+    --radius-full: 9999px;   /* pills, avatars */
+
+    --z-sticky: 100;
+    --z-popover: 200;
+
+    --surface-sunken: #eef2f6;
+    --surface-base: #f8fafc;
+    --surface-raised: #ffffff;
+    --surface-floating: #ffffff;
+    --surface-overlay-solid: rgb(255 255 255 / 0.96);
+    --surface-overlay: rgb(255 255 255 / 0.82);
+
+    --ink-primary: #0f172a;
+    --ink-secondary: #475569;
+    --accent: #2563eb;
+    --accent-soft: rgb(37 99 235 / 0.10);
+
+    --border-hairline: rgb(15 23 42 / 0.12);
+    --border-control: rgb(15 23 42 / 0.36);
+    --ring-specular-top: 0 0 0 transparent;
+
+    --shadow-flat: none;
+    --shadow-raised:
+      0 1px 2px rgb(15 23 42 / 0.06),
+      0 4px 12px rgb(15 23 42 / 0.08);
+    --shadow-floating:
+      0 4px 8px rgb(15 23 42 / 0.08),
+      0 16px 32px rgb(15 23 42 / 0.14);
+    --drop-shadow-cutout: drop-shadow(0 10px 18px rgb(15 23 42 / 0.22));
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --surface-sunken: #030712;
+    --surface-base: #0b1120;
+    --surface-raised: #111827;
+    --surface-floating: #1e293b;
+    --surface-overlay-solid: rgb(15 23 42 / 0.96);
+    --surface-overlay: rgb(15 25 44 / 0.78);
+
+    --ink-primary: #f8fafc;
+    --ink-secondary: #94a3b8;
+    --accent: #60a5fa;
+    --accent-soft: rgb(96 165 250 / 0.15);
+
+    --border-hairline: rgb(248 250 252 / 0.12);
+    --border-control: rgb(248 250 252 / 0.34);
+    --ring-specular-top: inset 0 1px 0 0 rgb(255 255 255 / 0.08);
+
+    --shadow-raised:
+      var(--ring-specular-top),
+      0 2px 4px rgb(0 0 0 / 0.38),
+      0 8px 20px -4px rgb(0 0 0 / 0.48);
+    --shadow-floating:
+      var(--ring-specular-top),
+      0 8px 16px -2px rgb(0 0 0 / 0.48),
+      0 24px 44px -8px rgb(0 0 0 / 0.65);
+    --drop-shadow-cutout: drop-shadow(0 12px 22px rgb(0 0 0 / 0.6));
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.55;
+    background: var(--surface-base);
+    color: var(--ink-primary);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, p { margin: 0; }
+  code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.85em;
+    padding: 0.12rem 0.35rem;
+    border-radius: var(--radius-xs);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-hairline);
+  }
+
+  /* ==========================================================================
+     2. STICKY TRANSLUCENT HEADER WITH @supports & REDUCED-TRANSPARENCY FALLBACK
+     ========================================================================== */
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    background: var(--surface-overlay-solid);
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 0.75rem clamp(1rem, 2.5vw, 2rem);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body:not(.reduced-transparency) .sticky-header {
+      background: var(--surface-overlay);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(140%);
+    }
+  }
+
+  .sticky-header__inner {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .toolbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 2.25rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-control);
+    background: var(--surface-raised);
+    color: var(--ink-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn-chip:focus-visible,
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .ui-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    flex-shrink: 0;
+    color: currentColor;
+  }
+
+  /* ==========================================================================
+     3. LAB LAYOUT & SURFACE ELEVATION PLANES
+     ========================================================================== */
+  .container {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    padding: 2rem clamp(1rem, 2.5vw, 2rem) 4rem;
+    display: grid;
+    gap: 2rem;
+  }
+
+  .section-card {
+    background: var(--surface-raised);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .plane-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+    gap: 1rem;
+  }
+
+  .plane-tile {
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .plane-sunken { background: var(--surface-sunken); box-shadow: var(--shadow-flat); }
+  .plane-base   { background: var(--surface-base);   box-shadow: var(--shadow-flat); }
+  .plane-raised { background: var(--surface-raised); box-shadow: var(--shadow-raised); }
+  .plane-float  { background: var(--surface-floating); border-radius: var(--radius-lg); box-shadow: var(--shadow-floating); }
+
+  /* Compositor-safe hover lift card (::after opacity swap, zero box-shadow repaint) */
+  .card-lift {
+    position: relative;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+    padding: 1.15rem;
+    cursor: pointer;
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .card-lift::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-floating);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .card-lift:hover,
+  .card-lift:focus-visible { transform: translateY(-3px); }
+  .card-lift:hover::after,
+  .card-lift:focus-visible::after { opacity: 1; }
+
+  /* Dense Hairline Split Panel */
+  .dense-split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface-raised);
+  }
+  .dense-split > div { padding: 0.9rem 1rem; }
+  .dense-split > div + div { border-inline-start: 1px solid var(--border-hairline); }
+
+  /* ==========================================================================
+     4. CONCENTRIC RADII INTERACTIVE SPECIMEN
+     ========================================================================== */
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .radius-shell {
+    --outer-r: 20px;
+    --pad: 8px;
+    padding: var(--pad);
+    border-radius: var(--outer-r);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-control);
+  }
+
+  .radius-child {
+    height: 7.5rem;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+  }
+
+  .radius-child--pinched { border-radius: var(--outer-r); }
+  .radius-child--concentric { border-radius: max(0px, calc(var(--outer-r) - var(--pad))); }
+
+  /* ==========================================================================
+     5. CUTOUT DROP-SHADOW VS BOX-SHADOW & MEDIA SCRIM SPECIMENS
+     ========================================================================== */
+  .cutout-stage {
+    min-block-size: 11rem;
+    border-radius: var(--radius-md);
+    background:
+      radial-gradient(circle at 20% 20%, var(--accent-soft), transparent 60%),
+      var(--surface-sunken);
+    border: 1px solid var(--border-hairline);
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+  }
+
+  .cutout-graphic {
+    inline-size: 9.5rem;
+    block-size: 6.5rem;
+    display: block;
+  }
+
+  .use-box-shadow {
+    box-shadow: 0 10px 18px rgb(15 23 42 / 0.25);
+    border-radius: var(--radius-xs);
+  }
+
+  .use-drop-shadow {
+    filter: var(--drop-shadow-cutout);
+  }
+
+  /* Backdrop-Root Trap Sandbox */
+  .backdrop-scene {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    padding: 1.5rem;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        #3b82f6 0 18px,
+        #ec4899 18px 36px,
+        #f59e0b 36px 54px,
+        #10b981 54px 72px
+      );
+  }
+
+  .backdrop-wrapper {
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+  }
+
+  /* Intentional bug toggle: opacity < 1 creates a CSS Backdrop Root! */
+  .backdrop-wrapper.has-backdrop-root {
+    opacity: 0.98;
+    background: transparent;
+  }
+
+  .glass-pill-bar {
+    padding: 0.9rem 1.15rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-overlay);
+    border: 1px solid var(--border-hairline);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: var(--shadow-floating);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* Aspect-Ratio Media Frame + Optional Scrim */
+  .media-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--radius-md) - 0.25rem);
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .media-frame > svg {
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+  }
+
+  .media-frame.has-scrim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(2 6 23 / 0.86) 0%, rgb(2 6 23 / 0.38) 50%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .media-caption {
+    position: absolute;
+    inset-inline: 1rem;
+    inset-block-end: 0.85rem;
+    z-index: 1;
+    color: #ffffff;
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-control);
+    background: var(--surface-raised);
+    color: var(--ink-primary);
+    cursor: pointer;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+</style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="sticky-header__inner">
+      <div class="brand">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M12 3L2 8l10 5 10-5-10-5z"/>
+          <path d="M2 12l10 5 10-5"/>
+          <path d="M2 16l10 5 10-5"/>
+        </svg>
+        <span>Surface &amp; Elevation Lab</span>
+      </div>
+
+      <div class="toolbar-controls">
+        <button type="button" class="btn-chip" id="btn-theme" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>
+          </svg>
+          <span>Dark Mode: Off</span>
+        </button>
+
+        <button type="button" class="btn-chip" id="btn-transparency" aria-pressed="false">
+          <span>Reduced Transparency: Off</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PATTERN A: LAYERED DEPTH PLANES & COMPOSITOR HOVER -->
+    <section class="section-card" aria-labelledby="planes-title">
+      <div>
+        <span class="eyebrow">Pattern A · Z-Axis Surface Planes, Dark-Mode Tonal Lift &amp; Hairlines</span>
+        <h1 id="planes-title" style="font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem); margin-top: 0.2rem;">
+          Layered Light-Source Shadows &amp; Crisp <code>1px</code> Logical Borders
+        </h1>
+        <p style="color: var(--ink-secondary); margin-top: 0.35rem;">
+          Switch <strong>Dark Mode</strong> above to observe how surfaces step up in luminance (<code>#0b1120</code> → <code>#111827</code> → <code>#1e293b</code>) with light-tinted hairlines and a <code>1px</code> top specular rim.
+        </p>
+      </div>
+
+      <div class="plane-grid">
+        <div class="plane-tile plane-sunken">
+          <span class="eyebrow">Level -1 · Sunken</span>
+          <strong><code>--surface-sunken</code></strong>
+          <span style="font-size: 0.875rem; color: var(--ink-secondary);">Code wells, canvas troughs, grouped trays (<code>--shadow-flat</code>).</span>
+        </div>
+        <div class="plane-tile plane-base">
+          <span class="eyebrow">Level 0 · Base Canvas</span>
+          <strong><code>--surface-base</code></strong>
+          <span style="font-size: 0.875rem; color: var(--ink-secondary);">Primary scrolling document background plane.</span>
+        </div>
+        <div class="plane-tile plane-raised">
+          <span class="eyebrow">Level 1 · Raised Card</span>
+          <strong><code>--shadow-raised</code></strong>
+          <span style="font-size: 0.875rem; color: var(--ink-secondary);">1px contact shadow + 12px ambient shadow + hairline border.</span>
+        </div>
+        <div class="plane-tile plane-float">
+          <span class="eyebrow">Level 2 · Floating</span>
+          <strong><code>--shadow-floating</code></strong>
+          <span style="font-size: 0.875rem; color: var(--ink-secondary);">Dropdowns, command palettes, and transient popovers.</span>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card-lift" tabindex="0">
+          <span class="eyebrow">Compositor-Only Hover Lift (0 Paint Cost)</span>
+          <h3 style="margin-top: 0.25rem; font-size: 1.05rem;">Hover or Focus This Card</h3>
+          <p style="font-size: 0.875rem; color: var(--ink-secondary); margin-top: 0.25rem;">
+            Animates <code>transform: translateY(-3px)</code> and fades in a pre-rendered <code>::after</code> floating shadow via <code>opacity</code>—never repainting <code>box-shadow</code> per frame.
+          </p>
+        </div>
+
+        <div class="dense-split" aria-label="Logical hairline split panel">
+          <div>
+            <span class="eyebrow">Dense Table / Split Pane</span>
+            <p style="font-size: 0.875rem; color: var(--ink-secondary); margin-top: 0.25rem;">
+              Uses <code>1px</code> hairline borders without heavy shadows.
+            </p>
+          </div>
+          <div>
+            <span class="eyebrow">RTL-Safe Logical Divider</span>
+            <p style="font-size: 0.875rem; color: var(--ink-secondary); margin-top: 0.25rem;">
+              Separated cleanly via <code>border-inline-start: 1px solid var(--border-hairline)</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN B: CONCENTRIC RADII GEOMETRY -->
+    <section class="section-card" aria-labelledby="radii-title">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <span class="eyebrow">Pattern B · Concentric Nested Corner Geometry</span>
+          <h2 id="radii-title" style="font-size: 1.3rem;"><code>inner-radius = max(0px, outer-radius - padding)</code></h2>
+        </div>
+        <div class="slider-row">
+          <label>Outer (<code><span id="lbl-outer">20</span>px</code>)
+            <input type="range" id="rng-outer" min="8" max="32" value="20">
+          </label>
+          <label>Padding (<code><span id="lbl-pad">8</span>px</code>)
+            <input type="range" id="rng-pad" min="2" max="20" value="8">
+          </label>
+        </div>
+      </div>
+
+      <div class="two-col" id="concentric-stage">
+        <div>
+          <p style="font-size: 0.85rem; font-weight: 600; color: var(--ink-secondary); margin-bottom: 0.45rem;">
+            ❌ Pinched Corners: Both Outer &amp; Inner = <code><span data-outer-readout>20</span>px</code>
+          </p>
+          <div class="radius-shell">
+            <div class="radius-child radius-child--pinched">Diagonal Corner Thickness Bulges</div>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-size: 0.85rem; font-weight: 600; color: var(--accent); margin-bottom: 0.45rem;">
+            ✅ Concentric Geometry: Inner = <code><span id="lbl-inner">12</span>px</code> (<code>outer - padding</code>)
+          </p>
+          <div class="radius-shell">
+            <div class="radius-child radius-child--concentric">Uniform Gutter Around Curve</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN C: ALPHA CUTOUT DROP-SHADOW VS BOX-SHADOW -->
+    <section class="section-card" aria-labelledby="cutout-title">
+      <div>
+        <span class="eyebrow">Pattern C · Rectangular Frame vs. Alpha-Channel Silhouette</span>
+        <h2 id="cutout-title" style="font-size: 1.3rem;"><code>box-shadow</code> vs. <code>filter: drop-shadow(...)</code> on Transparent Cutouts</h2>
+      </div>
+
+      <div class="two-col">
+        <div class="cutout-stage">
+          <div style="text-align:center; display:grid; gap:0.65rem; justify-items:center;">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--ink-secondary);">❌ box-shadow (Draws Rectangular Box Around SVG/PNG)</span>
+            <svg class="cutout-graphic use-box-shadow" viewBox="0 0 180 110" fill="none" role="img" aria-label="Sneaker silhouette with rectangular box-shadow">
+              <path d="M22 78c0-10 14-16 28-22l24-26c5-5 13-4 17 2l14 20c18 4 46 8 53 18 4 6 2 18-10 18H30c-6 0-8-4-8-10z" fill="#3b82f6"/>
+              <circle cx="58" cy="70" r="7" fill="#ffffff"/>
+              <path d="M24 84h132" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="cutout-stage">
+          <div style="text-align:center; display:grid; gap:0.65rem; justify-items:center;">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--accent);">✅ filter: drop-shadow(...) (Contours Exact Alpha Shape)</span>
+            <svg class="cutout-graphic use-drop-shadow" viewBox="0 0 180 110" fill="none" role="img" aria-label="Sneaker silhouette with contoured drop-shadow">
+              <path d="M22 78c0-10 14-16 28-22l24-26c5-5 13-4 17 2l14 20c18 4 46 8 53 18 4 6 2 18-10 18H30c-6 0-8-4-8-10z" fill="#3b82f6"/>
+              <circle cx="58" cy="70" r="7" fill="#ffffff"/>
+              <path d="M24 84h132" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN D: BACKDROP BLUR & ACCIDENTAL BACKDROP-ROOT TRAP -->
+    <section class="section-card" aria-labelledby="blur-title">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <span class="eyebrow">Pattern D · Translucent Blur &amp; Compositor Backdrop-Root Guard</span>
+          <h2 id="blur-title" style="font-size: 1.3rem;">Diagnosing Broken <code>backdrop-filter</code> Ancestors</h2>
+        </div>
+        <button type="button" class="btn-chip" id="btn-backdrop-bug" aria-pressed="false">
+          Simulate Parent <code>opacity: 0.98</code> Bug: Off
+        </button>
+      </div>
+
+      <div class="backdrop-scene">
+        <div class="backdrop-wrapper" id="backdrop-parent">
+          <div class="glass-pill-bar" id="glass-bar">
+            <div>
+              <strong>Frosted Floating Action Bar</strong>
+              <div style="font-size: 0.85rem; color: var(--ink-secondary);" id="backdrop-diagnostic">
+                Status: Sampling vibrant stripes cleanly behind ancestor.
+              </div>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" class="icon-btn" aria-label="Share item">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
+              </button>
+              <button type="button" class="icon-btn" aria-label="Bookmark item">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN E: ASPECT-RATIO MEDIA & SCRIM LEGIBILITY -->
+    <section class="section-card" aria-labelledby="media-title">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <span class="eyebrow">Pattern E · Aspect-Ratio Media Frames &amp; Text-Protection Scrims</span>
+          <h2 id="media-title" style="font-size: 1.3rem;"><code>aspect-ratio: 16 / 10</code> + Bottom Gradient Scrim</h2>
+        </div>
+        <button type="button" class="btn-chip" id="btn-scrim" aria-pressed="true">
+          Protective Scrim Overlay: On
+        </button>
+      </div>
+
+      <div style="max-inline-size: 34rem;">
+        <div class="media-frame has-scrim" id="scrim-demo">
+          <!-- High-key bright sky/sunlight artwork demonstrating why white text needs a scrim -->
+          <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bright sunlit mountain landscape">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#bae6fd"/>
+                <stop offset="65%" stop-color="#fef08a"/>
+                <stop offset="100%" stop-color="#fde68a"/>
+              </linearGradient>
+            </defs>
+            <rect width="640" height="400" fill="url(#sky)"/>
+            <circle cx="480" cy="110" r="54" fill="#ffffff"/>
+            <polygon points="0,400 180,190 360,400" fill="#cbd5e1"/>
+            <polygon points="210,400 420,160 640,400" fill="#e2e8f0"/>
+          </svg>
+          <div class="media-caption">
+            <strong style="display:block; font-size:1.05rem;">Alpine Light Study — 16:10 Frame</strong>
+            <span style="font-size:0.85rem; opacity:0.92;">Toggle the protective scrim off to see white caption text vanish into bright highlights.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('btn-theme');
+      const transBtn = document.getElementById('btn-transparency');
+      const rngOuter = document.getElementById('rng-outer');
+      const rngPad = document.getElementById('rng-pad');
+      const stage = document.getElementById('concentric-stage');
+      const bugBtn = document.getElementById('btn-backdrop-bug');
+      const backdropParent = document.getElementById('backdrop-parent');
+      const diag = document.getElementById('backdrop-diagnostic');
+      const scrimBtn = document.getElementById('btn-scrim');
+      const scrimDemo = document.getElementById('scrim-demo');
+
+      themeBtn.addEventListener('click', function () {
+        const dark = root.getAttribute('data-theme') !== 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        themeBtn.setAttribute('aria-pressed', String(dark));
+        themeBtn.querySelector('span').textContent = 'Dark Mode: ' + (dark ? 'On' : 'Off');
+      });
+
+      transBtn.addEventListener('click', function () {
+        const active = transBtn.getAttribute('aria-pressed') !== 'true';
+        transBtn.setAttribute('aria-pressed', String(active));
+        transBtn.querySelector('span').textContent = 'Reduced Transparency: ' + (active ? 'On' : 'Off');
+        document.body.classList.toggle('reduced-transparency', active);
+      });
+
+      function syncConcentric() {
+        const outer = Number(rngOuter.value);
+        const pad = Number(rngPad.value);
+        const inner = Math.max(0, outer - pad);
+        document.getElementById('lbl-outer').textContent = outer;
+        document.getElementById('lbl-pad').textContent = pad;
+        document.getElementById('lbl-inner').textContent = inner;
+        document.querySelector('[data-outer-readout]').textContent = outer;
+        stage.querySelectorAll('.radius-shell').forEach(function (el) {
+          el.style.setProperty('--outer-r', outer + 'px');
+          el.style.setProperty('--pad', pad + 'px');
+        });
+      }
+      rngOuter.addEventListener('input', syncConcentric);
+      rngPad.addEventListener('input', syncConcentric);
+
+      bugBtn.addEventListener('click', function () {
+        const broken = bugBtn.getAttribute('aria-pressed') !== 'true';
+        bugBtn.setAttribute('aria-pressed', String(broken));
+        bugBtn.innerHTML = 'Simulate Parent <code>opacity: 0.98</code> Bug: ' + (broken ? 'On' : 'Off');
+        backdropParent.classList.toggle('has-backdrop-root', broken);
+        diag.textContent = broken
+          ? '⚠️ Ancestor has opacity: 0.98 (Backdrop Root)! Blur can no longer sample the stripes behind parent.'
+          : 'Status: Sampling vibrant stripes cleanly behind ancestor.';
+      });
+
+      scrimBtn.addEventListener('click', function () {
+        const on = scrimBtn.getAttribute('aria-pressed') !== 'true';
+        scrimBtn.setAttribute('aria-pressed', String(on));
+        scrimBtn.textContent = 'Protective Scrim Overlay: ' + (on ? 'On' : 'Off');
+        scrimDemo.classList.toggle('has-scrim', on);
+      });
+    })();
+  </script>
+</body>
+</html>

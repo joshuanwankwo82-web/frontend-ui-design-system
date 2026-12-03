@@ -1,0 +1,33 @@
+/* src/styles/tokens/typography.css — Semantic hierarchy roles bound to canonical Layer 2/6 type & space scales */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer tokens {
+  :root {
+    --font-sans: "Inter Variable", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* Zoom-safe fluid type scale (rem + vw per WCAG 1.4.4) */
+    --text-display: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+    --text-heading: clamp(1.375rem, 1.2rem + 0.9vw, 1.875rem);
+    --text-subheading: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+    --text-body: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+    --text-meta: 0.875rem;
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    --leading-display: 1.12;
+    --leading-heading: 1.3;
+    --leading-body: 1.6;
+    --measure: 65ch;
+
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+  }
+}

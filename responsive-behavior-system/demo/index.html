@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsive Behavior, Container Queries &amp; Touch-Target Lab</title>
+<style>
+  /* ==========================================================================
+     1. FLUID, VIEWPORT & TOUCH-TARGET TOKENS (ZOOM-SAFE `rem + vw/cqi`)
+     ========================================================================== */
+  :root {
+    color-scheme: light;
+    --focus-ring: #1d4ed8;
+    --focus-halo: #ffffff;
+    --canvas: #f1f5f9;
+    --stage-bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --border-control: #cbd5e1;
+    --primary: #1d4ed8;
+    --ok-bg: #f0fdf4;
+    --ok-fg: #14532d;
+    --ok-border: #16a34a;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --focus-ring: #60a5fa;
+    --focus-halo: #0b1120;
+    --canvas: #020617;
+    --stage-bg: #0b1120;
+    --surface: #111827;
+    --surface-subtle: #1e293b;
+    --ink: #f8fafc;
+    --ink-muted: #94a3b8;
+    --border: rgb(248 250 252 / 0.14);
+    --border-control: #475569;
+    --primary: #3b82f6;
+    --ok-bg: rgb(20 83 45 / 0.45);
+    --ok-fg: #dcfce7;
+    --ok-border: #4ade80;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  img, picture, svg {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.0625rem);
+    line-height: 1.5;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.82em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+  }
+
+  /* ==========================================================================
+     2. LAB CONTROLS, HIT-TARGET VISUALIZER & SIMULATED STAGE
+     ========================================================================== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-block-end: 1px solid var(--border);
+    padding: 0.75rem clamp(0.875rem, 2.5vw, 2rem);
+  }
+
+  .topbar__inner {
+    max-inline-size: 90rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .action-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem; /* >= 8px buffer prevents adjacent mis-taps */
+  }
+
+  /* Generous touch target (44x44px / 2.75rem) */
+  .btn,
+  .metric-card__action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    padding-inline: 0.9rem;
+    border: 1px solid var(--border-control);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  /* Compact 32px visual icon button with 44x44px invisible `::after` hit area */
+  .compact-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 1px solid var(--border-control);
+    border-radius: 0.45rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .compact-icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem; /* Expands 32x32px box -> 44x44px touch target */
+    border-radius: 0.55rem;
+    pointer-events: auto;
+  }
+
+  body.show-targets .btn,
+  body.show-targets .metric-card__action,
+  body.show-targets .compact-icon-btn::after {
+    outline: 2px dashed #e11d48;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(225 29 72 / 0.09) 0 6px,
+      transparent 6px 12px
+    );
+  }
+
+  .btn:focus-visible,
+  .metric-card__action:focus-visible,
+  .compact-icon-btn:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-halo);
+  }
+
+  .outer-shell {
+    max-inline-size: 90rem;
+    margin-inline: auto;
+    padding: 1.25rem clamp(0.75rem, 2vw, 1.75rem) 4rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .telemetry {
+    padding: 0.85rem 1.1rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--primary);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+  }
+
+  .pill {
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    border: 1px solid var(--ok-border);
+  }
+
+  /* Resizable stage wrapper to test 320px Reflow -> Wide Desktop live */
+  .stage-frame {
+    inline-size: min(100%, var(--stage-limit, 100%));
+    margin-inline: auto;
+    background: var(--stage-bg);
+    border: 2px solid var(--border-control);
+    border-radius: 1rem;
+    padding-block: clamp(1rem, 2.5vw, 1.75rem);
+    overflow-x: clip;
+    container-type: inline-size;
+    container-name: page-stage;
+  }
+
+  /* ==========================================================================
+     3. WORKSPACE SHELL & CONTAINER-QUERY METRIC CARDS
+     ========================================================================== */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+    padding-inline: clamp(0.875rem, 2.5vw, 1.75rem);
+  }
+
+  /* Stage-level container rule mirrors @media (min-width: 58rem) so preset buttons work live */
+  @container page-stage (min-width: 56rem) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 21rem);
+      align-items: start;
+    }
+  }
+
+  .workspace__main,
+  .workspace__rail {
+    min-inline-size: 0;
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .card-shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+  }
+
+  /* Non-grid-item wrapper acts as the container query host */
+  .card-container {
+    container-type: inline-size;
+    container-name: metric-slot;
+    min-inline-size: 0;
+  }
+
+  .metric-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  /* Switch identical card markup to horizontal row when slot >= 26rem */
+  @container metric-slot (min-width: 26rem) {
+    .metric-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 1.2rem;
+    }
+  }
+
+  .metric-card__title {
+    margin: 0;
+    font-size: clamp(0.92rem, 0.88rem + 0.25vw, 1.08rem);
+    color: var(--ink-muted);
+  }
+
+  .metric-card__value {
+    margin: 0.2rem 0 0;
+    font-size: clamp(1.25rem, 1rem + 2.4cqi, 1.75rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slot-readout {
+    display: inline-block;
+    margin-block-start: 0.35rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.74rem;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  /* ==========================================================================
+     4. ZERO-CLS RESPONSIVE MEDIA FRAME & `svh`/`dvh` CALLOUT
+     ========================================================================== */
+  .media-card {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    padding: 1rem;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .media-frame {
+    border-radius: 0.625rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 16 / 9;
+    background: var(--surface-subtle);
+  }
+
+  .media-frame img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <strong>Responsive Behavior &amp; Container-Query Lab</strong>
+      <div class="action-cluster" role="group" aria-label="Viewport stage and audit controls">
+        <button type="button" class="btn" data-width="320px" aria-pressed="false">320px (Reflow)</button>
+        <button type="button" class="btn" data-width="420px" aria-pressed="false">420px (Phone)</button>
+        <button type="button" class="btn" data-width="740px" aria-pressed="false">740px (Tablet)</button>
+        <button type="button" class="btn" data-width="100%" aria-pressed="true">100% (Full)</button>
+        <button type="button" class="btn" id="btn-targets" aria-pressed="false">Show 44px Hit Boxes</button>
+        <button type="button" class="btn" id="btn-theme" aria-pressed="false">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="outer-shell">
+    <!-- REAL-TIME REFLOW, CONTAINER & TOUCH-TARGET AUDITOR -->
+    <section class="telemetry" aria-label="Live Responsive & WCAG 2.2 Telemetry">
+      <div class="action-cluster">
+        <span class="pill" id="tel-stage">Stage: --</span>
+        <span class="pill" id="tel-overflow">2D Overflow: 0px (WCAG 1.4.10 Pass)</span>
+        <span class="pill" id="tel-targets">Targets: Auditing...</span>
+      </div>
+      <div class="action-cluster">
+        <span style="font-size:0.8rem; color:var(--ink-muted);">Compact 32px icons w/ 44px <code>::after</code> hit area:</span>
+        <button type="button" class="compact-icon-btn" aria-label="Grid view">⊞</button>
+        <button type="button" class="compact-icon-btn" aria-label="Refresh metrics">↻</button>
+      </div>
+    </section>
+
+    <!-- SIMULATED RESPONSIVE VIEWPORT STAGE -->
+    <div class="stage-frame" id="stage-frame">
+      <div class="workspace">
+        <main class="workspace__main">
+          <div>
+            <h1 style="margin:0; font-size:clamp(1.3rem, 1.1rem + 1vw, 1.85rem);">
+              Context-Aware Workspace (<code>@media</code> Shell + <code>@container</code> Components)
+            </h1>
+            <p style="margin:0.3rem 0 0; color:var(--ink-muted); max-inline-size:66ch;">
+              Notice how the <strong>exact same</strong> <code>.metric-card</code> component switches to a horizontal row when its slot reaches <code>&gt;= 26rem</code>, while staying stacked inside the narrow secondary rail or at <code>320px</code> mobile reflow.
+            </p>
+          </div>
+
+          <!-- Wide single-slot hero card (hits >= 26rem horizontal row on desktop/tablet) -->
+          <div class="card-container" data-slot-label="Main Hero Slot">
+            <article class="metric-card">
+              <div class="metric-card__body">
+                <h2 class="metric-card__title">Weekly Active Sessions</h2>
+                <p class="metric-card__value">48,920</p>
+                <span class="slot-readout" data-readout>Measuring slot...</span>
+              </div>
+              <button type="button" class="metric-card__action">Inspect</button>
+            </article>
+          </div>
+
+          <!-- Intrinsic auto-fit shelf (`repeat(auto-fit, minmax(min(100%, 16rem), 1fr))`) -->
+          <div class="card-shelf">
+            <div class="card-container" data-slot-label="Shelf Tile 1">
+              <article class="metric-card">
+                <div class="metric-card__body">
+                  <h2 class="metric-card__title">Median LCP</h2>
+                  <p class="metric-card__value">1.64s</p>
+                  <span class="slot-readout" data-readout>Measuring slot...</span>
+                </div>
+                <button type="button" class="metric-card__action">Inspect</button>
+              </article>
+            </div>
+
+            <div class="card-container" data-slot-label="Shelf Tile 2">
+              <article class="metric-card">
+                <div class="metric-card__body">
+                  <h2 class="metric-card__title">Layout Shift (CLS)</h2>
+                  <p class="metric-card__value">0.004</p>
+                  <span class="slot-readout" data-readout>Measuring slot...</span>
+                </div>
+                <button type="button" class="metric-card__action">Inspect</button>
+              </article>
+            </div>
+          </div>
+
+          <!-- Zero-CLS Responsive Media Frame (`width`/`height` + `aspect-ratio` + `srcset`/`sizes`) -->
+          <section class="media-card" aria-labelledby="media-heading">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <strong id="media-heading">Zero-CLS Responsive Media (<code>aspect-ratio: 16 / 9</code> + <code>srcset</code> / <code>sizes</code>)</strong>
+              <code>min-block-size: 100svh / 100dvh safe</code>
+            </div>
+            <div class="media-frame">
+              <img
+                width="960"
+                height="540"
+                alt="Responsive telemetry chart reserving exact 16:9 aspect ratio with zero layout shift"
+                sizes="(min-width: 64rem) 62vw, 94vw"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='540' viewBox='0 0 960 540'%3E%3Crect width='960' height='540' fill='%231e293b'/%3E%3Cpath d='M60 420 L240 320 L420 350 L600 210 L780 240 L900 120' fill='none' stroke='%2338bdf8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='60' y='88' fill='%23f8fafc' font-family='system-ui,sans-serif' font-size='28' font-weight='700'%3E16:9 Intrinsic Aspect-Ratio Media (960w / 480w srcset)%3C/text%3E%3Ctext x='60' y='130' fill='%2394a3b8' font-family='monospace' font-size='20'%3EExplicit width=960 height=540 prevents Cumulative Layout Shift (CLS = 0)%3C/text%3E%3C/svg%3E"
+                srcset="
+                  data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='270' viewBox='0 0 480 270'%3E%3Crect width='480' height='270' fill='%230f172a'/%3E%3Cpath d='M30 210 L140 155 L250 170 L360 95 L450 65' fill='none' stroke='%234ade80' stroke-width='7' stroke-linecap='round'/%3E%3Ctext x='28' y='48' fill='%23f8fafc' font-family='system-ui,sans-serif' font-size='17' font-weight='700'%3ECompact 480w Source Selected%3C/text%3E%3C/svg%3E 480w,
+                  data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='540' viewBox='0 0 960 540'%3E%3Crect width='960' height='540' fill='%231e293b'/%3E%3Cpath d='M60 420 L240 320 L420 350 L600 210 L780 240 L900 120' fill='none' stroke='%2338bdf8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='60' y='88' fill='%23f8fafc' font-family='system-ui,sans-serif' font-size='28' font-weight='700'%3EWide 960w Source · Zero CLS 16:9 Frame%3C/text%3E%3Ctext x='60' y='130' fill='%2394a3b8' font-family='monospace' font-size='20'%3Ewidth=960 height=540 + sizes='(min-width: 64rem) 62vw, 94vw'%3C/text%3E%3C/svg%3E 960w
+                "
+              >
+            </div>
+          </section>
+        </main>
+
+        <aside class="workspace__rail" aria-label="Secondary summary">
+          <div class="card-container" data-slot-label="Sidebar Rail">
+            <article class="metric-card">
+              <div class="metric-card__body">
+                <h2 class="metric-card__title">Conversion Rate</h2>
+                <p class="metric-card__value">4.6%</p>
+                <span class="slot-readout" data-readout>Measuring slot...</span>
+              </div>
+              <button type="button" class="metric-card__action">Inspect</button>
+            </article>
+          </div>
+
+          <div class="card-container" data-slot-label="Sidebar Rail">
+            <article class="metric-card">
+              <div class="metric-card__body">
+                <h2 class="metric-card__title">Mobile Share</h2>
+                <p class="metric-card__value">62.5%</p>
+                <span class="slot-readout" data-readout>Measuring slot...</span>
+              </div>
+              <button type="button" class="metric-card__action">Inspect</button>
+            </article>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const stage = document.getElementById('stage-frame');
+      const telStage = document.getElementById('tel-stage');
+      const telOverflow = document.getElementById('tel-overflow');
+      const telTargets = document.getElementById('tel-targets');
+      const presetBtns = Array.from(document.querySelectorAll('[data-width]'));
+
+      // 1. Stage width preset buttons (320px Reflow -> 100% Full)
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const w = btn.getAttribute('data-width');
+          stage.style.setProperty('--stage-limit', w);
+          presetBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          requestAnimationFrame(runAudits);
+        });
+      });
+
+      // 2. Hit-target visualizer & Dark Mode toggles
+      const targetToggle = document.getElementById('btn-targets');
+      targetToggle.addEventListener('click', function () {
+        const active = targetToggle.getAttribute('aria-pressed') !== 'true';
+        targetToggle.setAttribute('aria-pressed', String(active));
+        document.body.classList.toggle('show-targets', active);
+      });
+
+      const themeBtn = document.getElementById('btn-theme');
+      themeBtn.addEventListener('click', function () {
+        const dark = root.getAttribute('data-theme') !== 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        themeBtn.setAttribute('aria-pressed', String(dark));
+      });
+
+      // 3. Live ResizeObserver for stage + every `.card-container` slot
+      function getRootRem() {
+        return parseFloat(getComputedStyle(root).fontSize) || 16;
+      }
+
+      function runAudits() {
+        const remPx = getRootRem();
+        const stageW = Math.round(stage.getBoundingClientRect().width);
+        telStage.textContent = 'Stage: ' + stageW + 'px (' + (stageW / remPx).toFixed(1) + 'rem)';
+
+        const overflowPx = Math.max(0, stage.scrollWidth - stage.clientWidth);
+        telOverflow.textContent = overflowPx === 0
+          ? '2D Overflow: 0px (WCAG 1.4.10 Pass)'
+          : '2D Overflow: ' + overflowPx + 'px!';
+
+        // Audit all interactive buttons including ::after expanded hit boxes
+        const controls = Array.from(document.querySelectorAll('button'));
+        let pass44 = 0;
+        let pass24 = 0;
+        controls.forEach(function (el) {
+          const r = el.getBoundingClientRect();
+          let w = r.width;
+          let h = r.height;
+          if (el.classList.contains('compact-icon-btn')) {
+            w += 12; // inset: -0.375rem (-6px * 2)
+            h += 12;
+          }
+          if (Math.round(w) >= 24 && Math.round(h) >= 24) pass24 += 1;
+          if (Math.round(w) >= 44 && Math.round(h) >= 44) pass44 += 1;
+        });
+        telTargets.textContent = 'Targets: ' + pass44 + '/' + controls.length + ' >=44px · ' + pass24 + '/' + controls.length + ' >=24px AA';
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(function (entries) {
+          const remPx = getRootRem();
+          entries.forEach(function (entry) {
+            if (entry.target === stage) {
+              runAudits();
+              return;
+            }
+            const px = Math.round(entry.contentRect.width);
+            const rem = px / remPx;
+            const readout = entry.target.querySelector('[data-readout]');
+            if (readout) {
+              readout.textContent = px + 'px (' + rem.toFixed(1) + 'rem) -> ' +
+                (rem >= 26 ? 'ROW (@container >= 26rem)' : 'STACKED (< 26rem)');
+            }
+          });
+        });
+        ro.observe(stage);
+        document.querySelectorAll('.card-container').forEach(function (c) { ro.observe(c); });
+      } else {
+        runAudits();
+      }
+    })();
+  </script>
+</body>
+</html>

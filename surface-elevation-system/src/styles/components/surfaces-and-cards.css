@@ -1,0 +1,82 @@
+/* src/styles/components/surfaces-and-cards.css
+ * Pattern A: Surface Planes, Logical Hairline Dividers & Compositor-Safe Hover Lift.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .surface-sunken {
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-flat);
+  }
+
+  .card-surface {
+    background: var(--surface-raised);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .popover-floating {
+    position: relative;
+    z-index: var(--z-popover);
+    background: var(--surface-floating);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-floating);
+  }
+
+  /* Logical 1px hairline dividers for dense tables, sidebars & split panes */
+  .panel-split-end {
+    border-inline-start: 1px solid var(--border-hairline);
+  }
+
+  .dense-table th,
+  .dense-table td {
+    border-block-end: 1px solid var(--border-hairline);
+  }
+
+  /* Compositor-only hover lift: animates transform + ::after opacity (0 paint cost)
+   * instead of transitioning box-shadow directly on every animation frame. */
+  .card-interactive {
+    position: relative;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .card-interactive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-floating);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .card-interactive:hover,
+  .card-interactive:focus-visible {
+    transform: translateY(-2px);
+  }
+
+  .card-interactive:hover::after,
+  .card-interactive:focus-visible::after {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-interactive,
+    .card-interactive::after {
+      transition: none;
+    }
+    .card-interactive:hover,
+    .card-interactive:focus-visible {
+      transform: none;
+    }
+  }
+}

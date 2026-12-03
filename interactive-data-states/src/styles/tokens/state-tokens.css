@@ -1,0 +1,152 @@
+/* src/styles/tokens/state-tokens.css
+ * Layer 3 Interaction & Async Lifecycle State Tokens bound to canonical Layer 6 `--color-*` & `--duration-*`.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer tokens {
+  :where(:root),
+  :where([data-theme="light"]) {
+    color-scheme: light;
+    --color-brand-primary: oklch(0.545 0.215 262);
+    --color-brand-primary-hover: oklch(0.475 0.205 262);
+    --color-brand-subtle: oklch(0.950 0.035 255);
+    --color-surface-sunken: oklch(0.965 0.004 250);
+    --color-surface-canvas: oklch(0.985 0.002 250);
+    --color-surface-raised: oklch(1 0 0);
+    --color-surface-floating: oklch(1 0 0);
+    --color-surface-subtle: oklch(0.965 0.004 250);
+    --color-text-primary: oklch(0.145 0.014 250);
+    --color-text-muted: oklch(0.510 0.014 250);
+    --color-text-on-brand: oklch(1 0 0);
+    --color-border-subtle: oklch(0.865 0.008 250);
+    --color-border-control: oklch(0.630 0.012 250);
+    --color-border-focus: oklch(0.475 0.205 262);
+    --color-focus-halo: oklch(1 0 0);
+    --color-status-danger: oklch(0.505 0.195 25);
+    --color-status-danger-bg: oklch(0.950 0.045 25);
+    --color-status-danger-fg: oklch(0.505 0.195 25);
+    --color-status-success: oklch(0.480 0.140 150);
+    --color-status-success-bg: oklch(0.955 0.045 150);
+    --color-status-success-fg: oklch(0.395 0.115 150);
+    --color-status-warning: oklch(0.420 0.110 75);
+    --color-status-warning-bg: oklch(0.955 0.055 85);
+    --color-status-warning-fg: oklch(0.420 0.110 75);
+    --color-status-info: oklch(0.420 0.155 258);
+    --color-status-info-bg: oklch(0.950 0.035 255);
+    --color-status-info-fg: oklch(0.420 0.155 258);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      color-scheme: dark;
+      --color-brand-primary: oklch(0.545 0.215 262);
+      --color-brand-primary-hover: oklch(0.660 0.185 262);
+      --color-brand-subtle: oklch(0.240 0.075 260);
+      --color-surface-sunken: oklch(0.145 0.014 250);
+      --color-surface-canvas: oklch(0.145 0.014 250);
+      --color-surface-raised: oklch(0.210 0.016 250);
+      --color-surface-floating: oklch(0.285 0.016 250);
+      --color-surface-subtle: oklch(0.285 0.016 250);
+      --color-text-primary: oklch(0.985 0.002 250);
+      --color-text-muted: oklch(0.865 0.008 250);
+      --color-text-on-brand: oklch(1 0 0);
+      --color-border-subtle: oklch(0.285 0.016 250);
+      --color-border-control: oklch(0.540 0.014 250);
+      --color-border-focus: oklch(0.720 0.175 262);
+      --color-focus-halo: oklch(0.145 0.014 250);
+      --color-status-danger: oklch(0.840 0.115 22);
+      --color-status-danger-bg: oklch(0.245 0.065 25);
+      --color-status-danger-fg: oklch(0.840 0.115 22);
+      --color-status-success: oklch(0.845 0.115 150);
+      --color-status-success-bg: oklch(0.245 0.055 150);
+      --color-status-success-fg: oklch(0.845 0.115 150);
+      --color-status-warning: oklch(0.860 0.115 82);
+      --color-status-warning-bg: oklch(0.255 0.055 80);
+      --color-status-warning-fg: oklch(0.860 0.115 82);
+      --color-status-info: oklch(0.720 0.175 262);
+      --color-status-info-bg: oklch(0.240 0.075 260);
+      --color-status-info-fg: oklch(0.720 0.175 262);
+    }
+  }
+
+  :where([data-theme="dark"]) {
+    color-scheme: dark;
+    --color-brand-primary: oklch(0.545 0.215 262);
+    --color-brand-primary-hover: oklch(0.660 0.185 262);
+    --color-brand-subtle: oklch(0.240 0.075 260);
+    --color-surface-sunken: oklch(0.145 0.014 250);
+    --color-surface-canvas: oklch(0.145 0.014 250);
+    --color-surface-raised: oklch(0.210 0.016 250);
+    --color-surface-floating: oklch(0.285 0.016 250);
+    --color-surface-subtle: oklch(0.285 0.016 250);
+    --color-text-primary: oklch(0.985 0.002 250);
+    --color-text-muted: oklch(0.865 0.008 250);
+    --color-text-on-brand: oklch(1 0 0);
+    --color-border-subtle: oklch(0.285 0.016 250);
+    --color-border-control: oklch(0.540 0.014 250);
+    --color-border-focus: oklch(0.720 0.175 262);
+    --color-focus-halo: oklch(0.145 0.014 250);
+    --color-status-danger: oklch(0.840 0.115 22);
+    --color-status-danger-bg: oklch(0.245 0.065 25);
+    --color-status-danger-fg: oklch(0.840 0.115 22);
+    --color-status-success: oklch(0.845 0.115 150);
+    --color-status-success-bg: oklch(0.245 0.055 150);
+    --color-status-success-fg: oklch(0.845 0.115 150);
+    --color-status-warning: oklch(0.860 0.115 82);
+    --color-status-warning-bg: oklch(0.255 0.055 80);
+    --color-status-warning-fg: oklch(0.860 0.115 82);
+    --color-status-info: oklch(0.720 0.175 262);
+    --color-status-info-bg: oklch(0.240 0.075 260);
+    --color-status-info-fg: oklch(0.720 0.175 262);
+  }
+
+  @media (forced-colors: active) {
+    :where(:root) {
+      --color-surface-canvas: Canvas;
+      --color-surface-raised: Canvas;
+      --color-surface-floating: Canvas;
+      --color-text-primary: CanvasText;
+      --color-text-muted: CanvasText;
+      --color-border-subtle: CanvasText;
+      --color-border-control: ButtonBorder;
+      --color-border-focus: Highlight;
+    }
+  }
+
+  :root {
+    --focus-ring-outer: var(--color-border-focus);
+    --focus-ring-halo: var(--color-focus-halo);
+
+    --focus-scroll-margin-top: 4.75rem;
+    --focus-scroll-margin-bottom: 2rem;
+
+    --duration-press: 90ms;
+    --duration-hover: 140ms;
+
+    --state-canvas: var(--color-surface-canvas);
+    --state-surface: var(--color-surface-raised);
+    --state-surface-hover: var(--color-surface-subtle);
+    --state-ink: var(--color-text-primary);
+    --state-ink-muted: var(--color-text-muted);
+    --state-border: var(--color-border-subtle);
+    --state-border-strong: var(--color-border-control);
+
+    --btn-primary-bg: var(--color-brand-primary);
+    --btn-primary-hover: var(--color-brand-primary-hover);
+    --btn-primary-fg: var(--color-text-on-brand);
+
+    --skeleton-base: var(--color-border-subtle);
+    --skeleton-highlight: var(--color-surface-subtle);
+
+    --state-error-bg: var(--color-status-danger-bg);
+    --state-error-border: var(--color-status-danger);
+    --state-error-fg: var(--color-status-danger-fg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-press: 0.01ms;
+      --duration-hover: 80ms;
+    }
+  }
+}

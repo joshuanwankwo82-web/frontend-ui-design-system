@@ -1,0 +1,69 @@
+/* src/styles/components/buttons-actions.css
+ * Pattern B: Primary vs. Secondary Brand Actions & Focus Hierarchy.
+ * Consumes semantic tokens exclusively — zero hardcoded hex or raw primitive variables.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background-color: var(--brand-primary);
+    color: var(--text-on-brand);
+    border: 1px solid transparent;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--brand-primary-hover);
+  }
+
+  @supports (background-color: color-mix(in oklch, #000, #fff)) {
+    .btn-primary:hover {
+      background-color: color-mix(in oklch, var(--brand-primary) 88%, black 12%);
+    }
+  }
+
+  .btn-secondary {
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-control); /* >= 3:1 non-text contrast */
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--bg-surface-raised);
+  }
+
+  .badge-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--brand-secondary-subtle);
+    color: var(--text-primary);
+    border: 1px solid var(--brand-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-ghost:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

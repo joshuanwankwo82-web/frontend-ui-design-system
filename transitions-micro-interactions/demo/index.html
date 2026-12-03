@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transitions, Top-Layer Drawers &amp; Micro-Interactions — Engineering Lab</title>
+<style>
+  /* ==========================================================================
+     1. MOTION, EASING & SURFACE TOKENS
+     ========================================================================== */
+  :root {
+    color-scheme: light;
+    --duration-press: 90ms;
+    --duration-micro: 150ms;
+    --duration-exit: 190ms;
+    --duration-enter: 240ms;
+
+    --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out-ui: ease-out;
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+    --focus-ring: #1d4ed8;
+    --focus-halo: #ffffff;
+    --canvas: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --border-control: #cbd5e1;
+    --primary: #1d4ed8;
+    --tooltip-bg: #0f172a;
+    --tooltip-fg: #ffffff;
+    --backdrop: rgb(15 23 42 / 0.42);
+    --ok-bg: #f0fdf4;
+    --ok-fg: #14532d;
+    --ok-border: #16a34a;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --focus-ring: #60a5fa;
+    --focus-halo: #0b1120;
+    --canvas: #0b1120;
+    --surface: #111827;
+    --surface-subtle: #1e293b;
+    --ink: #f8fafc;
+    --ink-muted: #94a3b8;
+    --border: rgb(248 250 252 / 0.14);
+    --border-control: #475569;
+    --primary: #3b82f6;
+    --tooltip-bg: #f8fafc;
+    --tooltip-fg: #0f172a;
+    --backdrop: rgb(2 6 23 / 0.68);
+    --ok-bg: rgb(20 83 45 / 0.45);
+    --ok-fg: #dcfce7;
+    --ok-border: #4ade80;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.84em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+  }
+
+  /* ==========================================================================
+     2. SHELL, TELEMETRY BAR & COMPOSITOR MICRO-CONTROLS
+     ========================================================================== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-block-end: 1px solid var(--border);
+    padding: 0.75rem clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .topbar__inner {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .container {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    padding: 1.75rem clamp(1rem, 2.5vw, 2rem) 5rem;
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .telemetry {
+    padding: 0.9rem 1.15rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--primary);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    border: 1px solid var(--ok-border);
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .grid-two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 1rem;
+  }
+
+  .subcard {
+    padding: 1.15rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  .btn,
+  .drawer-btn,
+  .icon-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-control);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    /* Explicit compositor/paint properties — never `transition: all` */
+    transition:
+      background-color var(--duration-micro) var(--ease-out-ui),
+      border-color var(--duration-micro) var(--ease-out-ui),
+      transform var(--duration-press) var(--ease-out-ui);
+  }
+
+  .drawer-btn--primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover, .icon-trigger:hover { background: var(--surface-subtle); }
+    .drawer-btn--primary:hover { filter: brightness(1.06); }
+  }
+
+  .btn:active, .drawer-btn:active, .icon-trigger:active {
+    transform: scale(0.98);
+  }
+
+  .btn:focus-visible,
+  .drawer-btn:focus-visible,
+  .icon-trigger:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-halo);
+  }
+
+  .btn[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  /* Curve visualizer pucks */
+  .track {
+    position: relative;
+    block-size: 2.25rem;
+    border-radius: 9999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    padding: 0.25rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .puck {
+    inline-size: 1.65rem;
+    block-size: 1.65rem;
+    border-radius: 9999px;
+    background: var(--primary);
+    transform: translateX(0);
+  }
+
+  .puck--enter {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .puck--exit {
+    transition: transform 190ms cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  .tracks-shifted .puck {
+    transform: translateX(12rem);
+  }
+
+  .spinner {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    border: 2.5px solid var(--primary);
+    border-inline-end-color: transparent;
+    border-radius: 9999px;
+    animation: spin 900ms linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .chevron {
+    display: inline-block;
+    transition: transform var(--duration-micro) var(--ease-enter);
+  }
+
+  [aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+  }
+
+  /* ==========================================================================
+     3. ANCHOR-POSITIONED ACCESSIBLE TOOLTIPS (WCAG 2.2 SC 1.4.13)
+     ========================================================================== */
+  .tooltip-group {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  #btn-export-tip { anchor-name: --export-btn; }
+  #btn-sync-tip   { anchor-name: --sync-btn; }
+
+  .tooltip {
+    position: absolute;
+    inset-block-end: calc(100% + 0.5rem);
+    inset-inline-start: 50%;
+    z-index: 60;
+    inline-size: max-content;
+    max-inline-size: min(17rem, 85vw);
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.375rem;
+    background: var(--tooltip-bg);
+    color: var(--tooltip-fg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 4px);
+    pointer-events: none;
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-out,
+      visibility 150ms;
+    transition-behavior: allow-discrete;
+  }
+
+  /* Hover bridge across 0.5rem gap so pointer can enter tooltip (WCAG 1.4.13) */
+  .tooltip::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -0.6rem;
+    block-size: 0.6rem;
+  }
+
+  @supports (position-area: top center) {
+    .tooltip {
+      position: fixed;
+      position-area: top center;
+      position-try-fallbacks: flip-block;
+      inset: auto;
+      margin-block-end: 0.5rem;
+      transform: translateY(4px);
+    }
+    #export-tip { position-anchor: --export-btn; }
+    #sync-tip   { position-anchor: --sync-btn; }
+  }
+
+  @media (hover: hover) {
+    .icon-trigger:not([data-tooltip-dismissed="true"]):hover + .tooltip,
+    .tooltip:hover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    @supports (position-area: top center) {
+      .icon-trigger:not([data-tooltip-dismissed="true"]):hover + .tooltip,
+      .tooltip:hover {
+        transform: translateY(0);
+      }
+    }
+  }
+
+  .icon-trigger:not([data-tooltip-dismissed="true"]):focus-visible + .tooltip {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+
+  @supports (position-area: top center) {
+    .icon-trigger:not([data-tooltip-dismissed="true"]):focus-visible + .tooltip {
+      transform: translateY(0);
+    }
+  }
+
+  /* ==========================================================================
+     4. TOP-LAYER DRAWERS (`popover="auto"` & `<dialog>`)
+     ========================================================================== */
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    inline-size: min(22rem, 88vw);
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 1.25rem;
+    border: 0;
+    border-inline-start: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: -12px 0 32px rgb(15 23 42 / 0.18);
+
+    /* Closed / exit destination state */
+    transform: translateX(100%);
+    opacity: 0;
+
+    transition-property: transform, opacity, display, overlay;
+    transition-duration: 190ms, 180ms, 190ms, 190ms;
+    transition-timing-function: var(--ease-exit);
+    /* Separate declaration so older browsers never drop the transition list */
+    transition-behavior: allow-discrete;
+  }
+
+  .drawer:is(:popover-open, [open]):not([data-closing]) {
+    transform: translateX(0);
+    opacity: 1;
+    transition-duration: 240ms, 200ms, 240ms, 240ms;
+    transition-timing-function: var(--ease-enter), ease-out, linear, linear;
+  }
+
+  @starting-style {
+    .drawer:is(:popover-open, [open]) {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+
+  .drawer::backdrop {
+    background-color: transparent;
+    transition-property: background-color, display, overlay;
+    transition-duration: 220ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .drawer:is(:popover-open, [open]):not([data-closing])::backdrop {
+    background-color: var(--backdrop);
+  }
+
+  @starting-style {
+    .drawer:is(:popover-open, [open])::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  .drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block-end: 0.85rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  /* ==========================================================================
+     5. REDUCED-MOTION OVERRIDES (OS + LAB SIMULATOR)
+     ========================================================================== */
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .drawer-btn, .icon-trigger, .puck, .chevron, .tooltip, .drawer, .drawer::backdrop {
+      transition-duration: 0.01ms !important;
+    }
+    .tooltip, .drawer, .drawer:is(:popover-open, [open]) {
+      transform: none !important;
+    }
+    @supports not (position-area: top center) {
+      .tooltip { transform: translate(-50%, 0) !important; }
+    }
+    .spinner { animation-duration: 2.5s !important; }
+  }
+
+  body.reduced-motion .btn,
+  body.reduced-motion .drawer-btn,
+  body.reduced-motion .icon-trigger,
+  body.reduced-motion .puck,
+  body.reduced-motion .chevron,
+  body.reduced-motion .tooltip,
+  body.reduced-motion .drawer,
+  body.reduced-motion .drawer::backdrop {
+    transition-duration: 0.01ms !important;
+  }
+
+  body.reduced-motion .drawer,
+  body.reduced-motion .drawer:is(:popover-open, [open]) {
+    transform: none !important;
+  }
+
+  body.reduced-motion .spinner {
+    animation-duration: 2.5s !important;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <strong>Transitions, Top-Layer &amp; Micro-Interactions Lab</strong>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="btn" id="btn-motion" aria-pressed="false">Simulate Reduced Motion: Off</button>
+        <button type="button" class="btn" id="btn-theme" aria-pressed="false">Dark Mode: Off</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ENGINE CAPABILITY TELEMETRY -->
+    <section class="telemetry" aria-label="Browser CSS Motion Feature Support">
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+        <strong>Runtime CSS Support:</strong>
+        <span class="badge" id="cap-starting">@starting-style</span>
+        <span class="badge" id="cap-discrete">allow-discrete</span>
+        <span class="badge" id="cap-overlay">overlay</span>
+        <span class="badge" id="cap-anchor">anchor-positioning</span>
+      </div>
+      <div style="font-family:ui-monospace, monospace; font-size:0.8rem; color:var(--ink-muted);" id="event-log">
+        Last interaction: Ready (compositor-only transforms active)
+      </div>
+    </section>
+
+    <!-- PATTERN A: COMPOSITOR TIMING & EASING CURVES -->
+    <section class="panel" aria-labelledby="curves-title">
+      <div>
+        <span class="eyebrow">Pillar 1 · Compositor-Safe State Changes &amp; Easing Physics (120ms–300ms)</span>
+        <h1 id="curves-title" style="margin:0.2rem 0 0; font-size:clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);">
+          Decelerate on Entry (<code>ease-out</code>), Accelerate on Exit (<code>ease-in</code>), <code>linear</code> Only for Loops
+        </h1>
+      </div>
+
+      <div class="grid-two">
+        <div class="subcard" id="curve-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong>Entry vs. Exit Curve Comparison</strong>
+            <button type="button" class="btn" id="btn-run-curves">Toggle Puck Travel</button>
+          </div>
+          <div style="font-size:0.82rem; color:var(--ink-muted);">
+            Entry settle: <code>240ms cubic-bezier(0.22, 1, 0.36, 1)</code>
+          </div>
+          <div class="track"><div class="puck puck--enter"></div></div>
+          <div style="font-size:0.82rem; color:var(--ink-muted);">
+            Exit snap: <code>190ms cubic-bezier(0.4, 0, 1, 1)</code>
+          </div>
+          <div class="track"><div class="puck puck--exit"></div></div>
+        </div>
+
+        <div class="subcard">
+          <strong>Compositor Micro-Controls (<code>transform</code> &amp; <code>opacity</code>)</strong>
+          <p style="margin:0; font-size:0.875rem; color:var(--ink-muted);">
+            <code>90ms</code> tactile press (<code>scale(0.98)</code>), <code>150ms</code> chevron rotation, and a <code>linear</code> continuous spinner—zero layout recalculation.
+          </p>
+          <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <button type="button" class="btn" id="btn-disclosure" aria-expanded="false">
+              Advanced Metrics <span class="chevron" aria-hidden="true">▾</span>
+            </button>
+            <span style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.85rem; color:var(--ink-muted);">
+              <span class="spinner" aria-hidden="true"></span> Syncing stream (<code>linear</code>)
+            </span>
+          </div>
+          <div id="disclosure-panel" hidden style="padding:0.65rem 0.8rem; border-radius:0.5rem; background:var(--surface); border:1px solid var(--border); font-size:0.85rem;">
+            Painted strictly on the GPU compositor thread without touching <code>height</code>, <code>top</code>, or <code>margin</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN B: CSS ANCHOR-POSITIONED TOOLTIPS -->
+    <section class="panel" aria-labelledby="tooltip-title">
+      <div>
+        <span class="eyebrow">Pillar 2 · CSS Anchor Positioning &amp; WCAG 2.2 SC 1.4.13 Tooltips</span>
+        <h2 id="tooltip-title" style="margin:0.2rem 0 0; font-size:1.25rem;">
+          Hover + <code>:focus-visible</code> Parity, Hoverable Gap Bridge &amp; <code>Esc</code> Dismiss Without Losing Focus
+        </h2>
+      </div>
+
+      <div class="subcard">
+        <p style="margin:0; font-size:0.875rem; color:var(--ink-muted);">
+          Hover or <code>Tab</code> onto either control below, then press <code>Esc</code>: the tooltip dismisses cleanly while focus stays right on your button.
+        </p>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; padding-block-start:0.5rem;">
+          <span class="tooltip-group">
+            <button type="button" id="btn-export-tip" class="icon-trigger" aria-describedby="export-tip">
+              Export CSV
+            </button>
+            <div id="export-tip" class="tooltip" role="tooltip">
+              Downloads current filtered rows (UTF-8 CSV)
+            </div>
+          </span>
+
+          <span class="tooltip-group">
+            <button type="button" id="btn-sync-tip" class="icon-trigger" aria-describedby="sync-tip">
+              Re-index Cache
+            </button>
+            <div id="sync-tip" class="tooltip" role="tooltip">
+              Refreshes edge search index (~2s background job)
+            </div>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERN C: TOP-LAYER POPOVER & DIALOG DRAWERS -->
+    <section class="panel" aria-labelledby="drawer-title">
+      <div>
+        <span class="eyebrow">Pillar 3 · Top-Layer Drawers (<code>@starting-style</code> + <code>allow-discrete</code> + <code>overlay</code>)</span>
+        <h2 id="drawer-title" style="margin:0.2rem 0 0; font-size:1.25rem;">
+          Zero-Timer Slide-Over Entry &amp; Exit Transitions on Native <code>popover="auto"</code> and <code>&lt;dialog&gt;</code>
+        </h2>
+      </div>
+
+      <div class="grid-two">
+        <div class="subcard">
+          <strong>1. Non-Modal Light-Dismiss Drawer (<code>popover="auto"</code>)</strong>
+          <p style="margin:0; font-size:0.875rem; color:var(--ink-muted);">
+            Promotes into the browser top layer from <code>display: none</code> with pure HTML <code>popovertarget</code>—click outside or press <code>Esc</code> to dismiss.
+          </p>
+          <div>
+            <button type="button" popovertarget="filter-drawer" class="drawer-btn drawer-btn--primary">
+              Filters (Popover Drawer)
+            </button>
+          </div>
+        </div>
+
+        <div class="subcard">
+          <strong>2. Modal Inert-Background Drawer (<code>&lt;dialog&gt;</code>)</strong>
+          <p style="margin:0; font-size:0.875rem; color:var(--ink-muted);">
+            Uses the exact same <code>.drawer</code> CSS rules with <code>showModal()</code> focus trapping and progressive <code>getAnimations()</code> exit fallback.
+          </p>
+          <div>
+            <button type="button" class="drawer-btn" id="btn-open-dialog">
+              Workspace Settings (&lt;dialog&gt;)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NATIVE POPOVER DRAWER (Exact Modern Spec Pattern) -->
+  <aside id="filter-drawer" class="drawer" popover="auto" aria-label="Filter options">
+    <div class="drawer__header">
+      <h2 style="margin:0; font-size:1.15rem;">Filters</h2>
+      <button type="button" class="btn" popovertarget="filter-drawer" popovertargetaction="hide">
+        Close
+      </button>
+    </div>
+    <div style="display:grid; gap:0.9rem; padding-block-start:1rem;">
+      <p style="margin:0; font-size:0.9rem; color:var(--ink-muted);">
+        Refine results by status or date range. Transitions smoothly to and from the top layer using <code>@starting-style</code>, <code>display</code>, and <code>overlay</code>.
+      </p>
+      <label style="display:grid; gap:0.35rem; font-size:0.875rem; font-weight:600;">
+        Status
+        <select style="min-block-size:2.5rem; border-radius:0.5rem; border:1px solid var(--border-control); background:var(--surface); color:var(--ink); padding-inline:0.65rem; font:inherit;">
+          <option>All active pipelines</option>
+          <option>Passing checks only</option>
+          <option>Needs review</option>
+        </select>
+      </label>
+    </div>
+  </aside>
+
+  <!-- MODAL DIALOG DRAWER -->
+  <dialog id="settings-dialog" class="drawer" aria-labelledby="settings-heading">
+    <div class="drawer__header">
+      <h2 id="settings-heading" style="margin:0; font-size:1.15rem;">Workspace Settings</h2>
+      <button type="button" class="btn" id="btn-close-dialog">Close</button>
+    </div>
+    <div style="display:grid; gap:0.9rem; padding-block-start:1rem;">
+      <p style="margin:0; font-size:0.9rem; color:var(--ink-muted);">
+        Opened via <code>dialog.showModal()</code>: background document is inert, focus stays trapped inside, and <code>::backdrop</code> fades smoothly.
+      </p>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const logEl = document.getElementById('event-log');
+
+      // 1. Runtime CSS capability probe (including Chrome's discrete display check)
+      function canTransitionDisplay() {
+        if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete')) {
+          return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        const ok = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return ok;
+      }
+
+      const hasStartingStyle = typeof CSSStartingStyleRule !== 'undefined';
+      const hasDiscreteDisplay = canTransitionDisplay();
+      const hasOverlay = Boolean(window.CSS && CSS.supports && CSS.supports('overlay', 'auto'));
+      const hasAnchor = Boolean(window.CSS && CSS.supports && CSS.supports('position-area', 'top center'));
+
+      document.getElementById('cap-starting').textContent = '@starting-style: ' + (hasStartingStyle ? 'Yes' : 'Fallback');
+      document.getElementById('cap-discrete').textContent = 'allow-discrete: ' + (hasDiscreteDisplay ? 'Full' : 'Entry-only');
+      document.getElementById('cap-overlay').textContent = 'overlay: ' + (hasOverlay ? 'Yes' : 'JS-Fallback');
+      document.getElementById('cap-anchor').textContent = 'anchor: ' + (hasAnchor ? 'Native' : 'Abs-Fallback');
+
+      // 2. Theme & Reduced Motion Simulator toggles
+      const themeBtn = document.getElementById('btn-theme');
+      themeBtn.addEventListener('click', function () {
+        const dark = root.getAttribute('data-theme') !== 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        themeBtn.setAttribute('aria-pressed', String(dark));
+        themeBtn.textContent = 'Dark Mode: ' + (dark ? 'On' : 'Off');
+      });
+
+      const motionBtn = document.getElementById('btn-motion');
+      motionBtn.addEventListener('click', function () {
+        const red = motionBtn.getAttribute('aria-pressed') !== 'true';
+        motionBtn.setAttribute('aria-pressed', String(red));
+        motionBtn.textContent = 'Simulate Reduced Motion: ' + (red ? 'On' : 'Off');
+        document.body.classList.toggle('reduced-motion', red);
+        logEl.textContent = red
+          ? 'Reduced motion active: transforms disabled, durations collapsed to 0.01ms'
+          : 'Standard motion active: compositor transform + opacity curves enabled';
+      });
+
+      // 3. Pillar 1: Curve runner & disclosure chevron
+      const curveCard = document.getElementById('curve-card');
+      document.getElementById('btn-run-curves').addEventListener('click', function () {
+        const shifted = curveCard.classList.toggle('tracks-shifted');
+        logEl.textContent = shifted
+          ? 'Pucks animated right: compare 240ms ease-out settle vs 190ms ease-in snap'
+          : 'Pucks returned to origin on compositor thread';
+      });
+
+      const discBtn = document.getElementById('btn-disclosure');
+      const discPanel = document.getElementById('disclosure-panel');
+      discBtn.addEventListener('click', function () {
+        const open = discBtn.getAttribute('aria-expanded') !== 'true';
+        discBtn.setAttribute('aria-expanded', String(open));
+        discPanel.hidden = !open;
+        logEl.textContent = 'Chevron rotated ' + (open ? '180deg' : '0deg') + ' via compositor transform';
+      });
+
+      // 4. Pillar 2: WCAG 2.2 SC 1.4.13 Escape-dismissible tooltips (without losing focus)
+      const tipTriggers = Array.from(document.querySelectorAll('.icon-trigger[aria-describedby]'));
+      tipTriggers.forEach(function (btn) {
+        const reset = function () { btn.removeAttribute('data-tooltip-dismissed'); };
+        btn.addEventListener('mouseleave', reset);
+        btn.addEventListener('blur', reset);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        tipTriggers.forEach(function (btn) {
+          if (btn === document.activeElement || btn.matches(':hover')) {
+            btn.setAttribute('data-tooltip-dismissed', 'true');
+            logEl.textContent = 'Tooltip dismissed via Esc while keeping focus on #' + btn.id + ' (WCAG 1.4.13)';
+          }
+        });
+      });
+
+      // 5. Pillar 3: Popover telemetry & progressive <dialog> exit fallback
+      const filterDrawer = document.getElementById('filter-drawer');
+      filterDrawer.addEventListener('toggle', function (e) {
+        logEl.textContent = 'Popover drawer state -> ' + e.newState + ' (top-layer @starting-style / allow-discrete)';
+      });
+
+      const settingsDialog = document.getElementById('settings-dialog');
+      document.getElementById('btn-open-dialog').addEventListener('click', function () {
+        settingsDialog.showModal();
+        logEl.textContent = 'Modal <dialog> opened in top layer via showModal()';
+      });
+
+      async function closeDialogGracefully() {
+        if (hasOverlay && hasDiscreteDisplay) {
+          settingsDialog.close();
+          logEl.textContent = 'Modal <dialog> closed via native CSS overlay + allow-discrete';
+          return;
+        }
+        settingsDialog.setAttribute('data-closing', '');
+        const anims = settingsDialog.getAnimations ? settingsDialog.getAnimations() : [];
+        if (anims.length) {
+          await Promise.allSettled(anims.map(function (a) { return a.finished; }));
+        }
+        settingsDialog.removeAttribute('data-closing');
+        settingsDialog.close();
+        logEl.textContent = 'Modal <dialog> closed via progressive getAnimations() fallback';
+      }
+
+      document.getElementById('btn-close-dialog').addEventListener('click', closeDialogGracefully);
+    })();
+  </script>
+</body>
+</html>

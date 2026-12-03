@@ -1,0 +1,21 @@
+/* 3-track editorial layout with full-bleed media escape hatch */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer layout {
+  .article {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--gutter), 1fr)
+      minmax(0, 42rem)
+      minmax(var(--gutter), 1fr);
+    row-gap: var(--space-6);
+  }
+
+  .article > * {
+    grid-column: 2;
+  }
+
+  .article__media--bleed {
+    grid-column: 1 / -1;
+  }
+}

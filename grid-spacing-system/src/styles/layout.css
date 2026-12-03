@@ -1,0 +1,29 @@
+/* 3-track centered shell & Holy Grail application shell */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer layout {
+  .page-shell {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--gutter), 1fr)
+      minmax(0, var(--container-max))
+      minmax(var(--gutter), 1fr);
+    row-gap: var(--section-gap);
+  }
+
+  .page-shell > * {
+    grid-column: 2;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-areas:
+      "header header header"
+      "nav    main   aside"
+      "footer footer footer";
+    grid-template-columns: 15rem minmax(0, 1fr) 18rem;
+    grid-template-rows: auto 1fr auto;
+    min-block-size: 100dvh;
+    gap: var(--space-4);
+  }
+}

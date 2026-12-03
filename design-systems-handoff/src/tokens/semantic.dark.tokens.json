@@ -1,0 +1,45 @@
+{
+  "$description": "Tier 2 Semantic Tokens (Dark Mode) — Tonal elevation steps upward in lightness; component CSS stays untouched",
+  "color": {
+    "$type": "color",
+    "brand": {
+      "primary": { "$value": "{color.brand.600}" },
+      "primaryHover": { "$value": "{color.brand.500}" },
+      "subtle": { "$value": "{color.brand.950}" }
+    },
+    "surface": {
+      "sunken": { "$value": "{color.neutral.950}" },
+      "canvas": { "$value": "{color.neutral.950}" },
+      "raised": { "$value": "{color.neutral.900}" },
+      "floating": { "$value": "{color.neutral.800}" },
+      "subtle": { "$value": "{color.neutral.800}" }
+    },
+    "text": {
+      "primary": { "$value": "{color.neutral.50}" },
+      "muted": { "$value": "{color.neutral.300}" },
+      "onBrand": { "$value": "{color.neutral.0}" }
+    },
+    "border": {
+      "subtle": { "$value": "{color.neutral.800}" },
+      "control": { "$value": "{color.neutral.500}" },
+      "focus": { "$value": "{color.brand.400}" }
+    },
+    "focus": {
+      "halo": { "$value": "{color.neutral.950}" }
+    },
+    "status": {
+      "danger": { "$value": "{color.status.red300}" },
+      "dangerBg": { "$value": "{color.status.red950}" },
+      "dangerFg": { "$value": "{color.status.red300}" },
+      "success": { "$value": "{color.status.green300}" },
+      "successBg": { "$value": "{color.status.green950}" },
+      "successFg": { "$value": "{color.status.green300}" },
+      "warning": { "$value": "{color.status.amber300}" },
+      "warningBg": { "$value": "{color.status.amber950}" },
+      "warningFg": { "$value": "{color.status.amber300}" },
+      "info": { "$value": "{color.brand.400}" },
+      "infoBg": { "$value": "{color.brand.950}" },
+      "infoFg": { "$value": "{color.brand.400}" }
+    }
+  }
+}

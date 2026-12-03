@@ -1,0 +1,38 @@
+/* src/styles/base.css
+ * Element-level defaults that align semantic HTML with typographic roles.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-body);
+    background: var(--surface-page);
+    color: var(--ink-primary);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    color: var(--ink-primary);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  h1 { font-size: var(--text-display); font-weight: var(--weight-bold); line-height: var(--leading-display); letter-spacing: -0.02em; }
+  h2 { font-size: var(--text-heading); font-weight: var(--weight-bold); line-height: var(--leading-heading); letter-spacing: -0.015em; }
+  h3 { font-size: var(--text-subheading); font-weight: var(--weight-bold); line-height: var(--leading-heading); }
+
+  p { margin: 0; max-inline-size: var(--measure); }
+}

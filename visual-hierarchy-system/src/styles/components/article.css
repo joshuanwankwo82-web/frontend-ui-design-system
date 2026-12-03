@@ -1,0 +1,44 @@
+/* src/styles/components/article.css
+ * Pattern C: Editorial Reading Hierarchy — Display Title -> Byline -> 65ch Body -> Disclosure.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer patterns {
+  .article {
+    max-inline-size: var(--measure);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .article__title {
+    font-size: var(--text-display);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-display);
+    text-wrap: balance;
+  }
+
+  .article__meta {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--ink-secondary);
+  }
+
+  .article__body {
+    display: grid;
+    gap: var(--space-4);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .article__body h2 {
+    font-size: var(--text-heading);
+    margin-block-start: var(--space-4);
+  }
+
+  .article__callout {
+    padding: var(--space-4) var(--space-6);
+    border-inline-start: 4px solid var(--accent-primary);
+    background: var(--surface-elevated);
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+}

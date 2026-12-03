@@ -1,0 +1,62 @@
+/* src/styles/components/data-tables.css
+ * Primitive 5: Semantic Structured Data Tables with Keyboard-Focusable Scroll Wrapper.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--prim-border-subtle);
+    border-radius: var(--prim-radius-md);
+    background: var(--prim-surface);
+  }
+
+  .table-wrap:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  .data-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .data-table caption {
+    padding: 0.875rem 1rem;
+    font-weight: 700;
+    text-align: start;
+    border-block-end: 1px solid var(--prim-border-subtle);
+    color: var(--prim-ink);
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.6875rem 1rem;
+    border-block-end: 1px solid var(--prim-border-subtle);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .data-table thead th {
+    background: var(--prim-surface-subtle);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--prim-ink-muted);
+  }
+
+  .data-table tbody tr:last-child :is(th, td) {
+    border-block-end: 0;
+  }
+
+  .data-table tbody th[scope="row"] {
+    font-weight: 600;
+    color: var(--prim-ink);
+  }
+
+  .data-table .numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+}

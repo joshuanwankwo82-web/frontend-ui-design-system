@@ -1,0 +1,36 @@
+/* src/styles/components/concentric-radii.css
+ * Pattern B: Concentric Nested Corner Geometry (inner_radius = max(0px, outer_radius - padding)).
+ * Prevents visually pinched or uneven gutters around nested images, buttons, and callouts.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  .concentric-shell {
+    --shell-radius: var(--radius-lg);   /* 16px outer radius */
+    --shell-padding: 0.375rem;          /* 6px inset padding */
+    --shell-inner-radius: max(0px, calc(var(--shell-radius) - var(--shell-padding)));
+
+    padding: var(--shell-padding);
+    border-radius: var(--shell-radius);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .concentric-shell > .concentric-child {
+    border-radius: var(--shell-inner-radius); /* 16px - 6px = 10px */
+    overflow: hidden;
+  }
+
+  /* Standard card variant: 12px outer radius - 4px inset = 8px media frame radius */
+  .card-concentric {
+    --card-radius: var(--radius-md);
+    --card-inset: 0.25rem;
+    padding: var(--card-inset);
+    border-radius: var(--card-radius);
+  }
+
+  .card-concentric .media-frame {
+    border-radius: max(0px, calc(var(--card-radius) - var(--card-inset)));
+  }
+}

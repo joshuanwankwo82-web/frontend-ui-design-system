@@ -1,0 +1,49 @@
+/* src/styles/components/data-table.css
+ * Pattern D: Data Table Scan Hierarchy — Quiet Headers -> Crisp Primary Cells -> Tabular Numbers.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer patterns {
+  .data-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line-subtle);
+    border-radius: 0.75rem;
+    background: var(--surface-page);
+  }
+
+  .data-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-body);
+  }
+
+  .data-table th {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--ink-secondary);
+    text-align: start;
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface-elevated);
+    border-block-end: 2px solid var(--line-subtle);
+  }
+
+  .data-table td {
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--line-subtle);
+    color: var(--ink-primary);
+  }
+
+  .data-table .cell-primary {
+    font-weight: var(--weight-medium);
+  }
+
+  .data-table .cell-meta {
+    font-size: var(--text-meta);
+    color: var(--ink-secondary);
+  }
+
+  .data-table .num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}

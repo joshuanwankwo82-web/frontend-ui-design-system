@@ -1,0 +1,126 @@
+{
+  "$description": "Tier 2 Semantic Tokens (Light Mode) — Intent aliases only; zero raw literals",
+  "color": {
+    "$type": "color",
+    "brand": {
+      "primary": {
+        "$value": "{color.brand.600}",
+        "$description": "Primary action and active accent (>= 5.18:1 with white)"
+      },
+      "primaryHover": {
+        "$value": "{color.brand.700}",
+        "$description": "Primary action hover fill (>= 7.02:1 with white)"
+      },
+      "subtle": {
+        "$value": "{color.brand.100}",
+        "$description": "Soft brand highlight surface"
+      }
+    },
+    "surface": {
+      "sunken": {
+        "$value": "{color.neutral.100}",
+        "$description": "Recessed well, code block, or table header fill"
+      },
+      "canvas": {
+        "$value": "{color.neutral.50}",
+        "$description": "App background canvas"
+      },
+      "raised": {
+        "$value": "{color.neutral.0}",
+        "$description": "Card and elevated container surface"
+      },
+      "floating": {
+        "$value": "{color.neutral.0}",
+        "$description": "Popover, menu, and dialog surface"
+      },
+      "subtle": {
+        "$value": "{color.neutral.100}",
+        "$description": "Secondary control & subtle hover surface"
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": "{color.neutral.950}",
+        "$description": "Primary body and heading ink (>= 19:1 AAA)"
+      },
+      "muted": {
+        "$value": "{color.neutral.600}",
+        "$description": "Supporting metadata ink (>= 5.5:1 AA)"
+      },
+      "onBrand": {
+        "$value": "{color.neutral.0}",
+        "$description": "Foreground text over primary brand fill"
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": "{color.neutral.300}",
+        "$description": "Decorative structural divider only"
+      },
+      "control": {
+        "$value": "{color.neutral.400}",
+        "$description": "Interactive input/button boundary (>= 3:1 WCAG 1.4.11)"
+      },
+      "focus": {
+        "$value": "{color.brand.700}",
+        "$description": "Keyboard :focus-visible outer ring"
+      }
+    },
+    "focus": {
+      "halo": {
+        "$value": "{color.neutral.0}",
+        "$description": "Inner high-contrast focus halo ring"
+      }
+    },
+    "status": {
+      "danger": {
+        "$value": "{color.status.red700}",
+        "$description": "Destructive solid action & error border role"
+      },
+      "dangerBg": {
+        "$value": "{color.status.red100}",
+        "$description": "Tinted error alert surface"
+      },
+      "dangerFg": {
+        "$value": "{color.status.red700}",
+        "$description": "Error alert foreground text (>= 5.38:1)"
+      },
+      "success": {
+        "$value": "{color.status.green700}",
+        "$description": "Confirmed solid action & success border role"
+      },
+      "successBg": {
+        "$value": "{color.status.green100}",
+        "$description": "Tinted success alert surface"
+      },
+      "successFg": {
+        "$value": "{color.status.green800}",
+        "$description": "Success alert foreground text (>= 7.9:1)"
+      },
+      "warning": {
+        "$value": "{color.status.amber800}",
+        "$description": "Warning border & icon role"
+      },
+      "warningBg": {
+        "$value": "{color.status.amber100}",
+        "$description": "Tinted warning alert surface"
+      },
+      "warningFg": {
+        "$value": "{color.status.amber800}",
+        "$description": "Warning alert foreground text (>= 7.4:1)"
+      },
+      "info": {
+        "$value": "{color.brand.800}",
+        "$description": "Informational border & icon role"
+      },
+      "infoBg": {
+        "$value": "{color.brand.100}",
+        "$description": "Tinted informational alert surface"
+      },
+      "infoFg": {
+        "$value": "{color.brand.800}",
+        "$description": "Informational alert foreground text (>= 7.4:1)"
+      }
+    }
+  }
+}

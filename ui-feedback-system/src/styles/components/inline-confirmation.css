@@ -1,0 +1,74 @@
+/* src/styles/components/inline-confirmation.css
+ * Pattern A: Immediate Inline Button Confirmation (Save -> ✓ Saved) with Zero Layout Shift.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer states {
+  .save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem; /* 44px touch target */
+    min-inline-size: 9.25rem; /* Locks horizontal width so Save -> Saved causes 0px CLS */
+    padding-inline: 1rem;
+    border: 1px solid var(--fb-primary);
+    border-radius: 0.5rem;
+    background: var(--fb-primary);
+    color: #ffffff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--fb-state-ms) ease,
+      border-color var(--fb-state-ms) ease,
+      transform var(--fb-press-ms) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .save-btn:not(:disabled):not([data-state="saved"]):hover {
+      background: var(--fb-primary-hover);
+    }
+  }
+
+  .save-btn:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  .save-btn:focus-visible {
+    outline: 3px solid var(--fb-focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--fb-focus-halo);
+  }
+
+  .save-btn[data-state="saved"] {
+    background: var(--fb-saved);
+    border-color: var(--fb-saved);
+  }
+
+  .save-btn__check {
+    display: inline-block;
+    opacity: 0;
+    inline-size: 0;
+    overflow: hidden;
+    transform: scale(0.75);
+    transition:
+      opacity var(--fb-icon-ms) ease,
+      transform var(--fb-icon-ms) ease,
+      inline-size var(--fb-icon-ms) ease;
+  }
+
+  .save-btn[data-state="saved"] .save-btn__check {
+    opacity: 1;
+    inline-size: 1rem;
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .save-btn,
+    .save-btn__check {
+      transition: none;
+      transform: none;
+    }
+  }
+}

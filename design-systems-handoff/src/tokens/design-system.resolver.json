@@ -1,0 +1,29 @@
+{
+  "name": "Core UI Design System Resolver",
+  "version": "2025.10",
+  "description": "Maps primitive foundation sets and light/dark semantic modifiers per DTCG Resolver Module 2025.10",
+  "sets": {
+    "primitives": {
+      "sources": ["./primitives.tokens.json"]
+    },
+    "semanticLight": {
+      "sources": ["./semantic.light.tokens.json"]
+    },
+    "semanticDark": {
+      "sources": ["./semantic.dark.tokens.json"]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "Color scheme mode matching Figma Variable Modes and CSS [data-theme]",
+      "default": "light",
+      "contexts": {
+        "light": ["primitives", "semanticLight"],
+        "dark": ["primitives", "semanticDark"]
+      }
+    }
+  },
+  "resolutionOrder": [
+    { "$ref": "#/modifiers/theme" }
+  ]
+}

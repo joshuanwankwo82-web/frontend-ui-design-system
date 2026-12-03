@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native-First Core UI Primitives — Interactive Workbench</title>
+<style>
+  /* ==========================================================================
+     1. SEMANTIC PRIMITIVE TOKENS (LIGHT, DARK & FORCED-COLORS)
+     ========================================================================== */
+  :root {
+    color-scheme: light;
+    --target-comfortable: 2.75rem; /* 44px */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-pill: 9999px;
+    --focus-ring: #1d4ed8;
+
+    --canvas: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border-subtle: #e2e8f0;
+    --border-control: #64748b; /* >= 3:1 against white */
+
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+
+    --status-active-bg: #dcfce7;
+    --status-active-fg: #166534;
+    --status-active-bd: #86efac;
+
+    --status-pending-bg: #fef3c7;
+    --status-pending-fg: #92400e;
+    --status-pending-bd: #fcd34d;
+
+    --status-danger-bg: #fee2e2;
+    --status-danger-fg: #991b1b;
+    --status-danger-bd: #fca5a5;
+    --danger-solid: #b91c1c;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --focus-ring: #60a5fa;
+    --canvas: #0b1120;
+    --surface: #111827;
+    --surface-subtle: #1e293b;
+    --ink: #f8fafc;
+    --ink-muted: #94a3b8;
+    --border-subtle: rgb(248 250 252 / 0.14);
+    --border-control: #94a3b8;
+
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+
+    --status-active-bg: rgb(22 101 52 / 0.36);
+    --status-active-fg: #bbf7d0;
+    --status-active-bd: rgb(134 239 172 / 0.45);
+
+    --status-pending-bg: rgb(146 64 14 / 0.36);
+    --status-pending-fg: #fde68a;
+    --status-pending-bd: rgb(252 211 77 / 0.45);
+
+    --status-danger-bg: rgb(153 27 27 / 0.36);
+    --status-danger-fg: #fecaca;
+    --status-danger-bd: rgb(252 165 165 / 0.45);
+    --danger-solid: #f87171;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.84em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* Optional 44x44px Touch Target Inspector Mode */
+  body.inspect-targets :is(.btn, input, select, .popover-menu__item) {
+    box-shadow: inset 0 0 0 2px #ec4899 !important;
+  }
+
+  /* ==========================================================================
+     2. BUTTONS & BADGES
+     ========================================================================== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-block-size: var(--target-comfortable);
+    min-inline-size: var(--target-comfortable);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn:hover { background: var(--surface-subtle); }
+
+  .btn--primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .btn--primary:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+  }
+
+  .btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn:focus-visible,
+  .field :is(input, select):focus-visible,
+  .table-wrap:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .ui-icon {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    flex-shrink: 0;
+    color: currentColor;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.125rem 0.55rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge__dot {
+    inline-size: 0.42rem;
+    block-size: 0.42rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .badge--active { background: var(--status-active-bg); color: var(--status-active-fg); border-color: var(--status-active-bd); }
+  .badge--pending { background: var(--status-pending-bg); color: var(--status-pending-fg); border-color: var(--status-pending-bd); }
+  .badge--danger { background: var(--status-danger-bg); color: var(--status-danger-fg); border-color: var(--status-danger-bd); }
+
+  /* ==========================================================================
+     3. LAYOUT SHELL & CARDS (STRETCHED ::after + RAISED SECONDARY ACTIONS)
+     ========================================================================== */
+  .topbar {
+    background: var(--surface);
+    border-block-end: 1px solid var(--border-subtle);
+    padding: 0.75rem clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .topbar__inner {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .container {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    padding: 1.75rem clamp(1rem, 2.5vw, 2rem) 4rem;
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .section-panel {
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .card-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    position: relative;
+    padding: 1.15rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    display: grid;
+    gap: 0.65rem;
+    transition: border-color 150ms ease;
+  }
+
+  .card:hover { border-color: var(--border-control); }
+
+  .card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .card__title {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .card__title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .card__title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  .card__title a:focus-visible { outline: none; }
+
+  .card:has(.card__title a:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-start: 0.25rem;
+  }
+
+  .card__actions {
+    position: relative;
+    z-index: 2; /* Sits cleanly above ::after stretched link! */
+  }
+
+  /* ==========================================================================
+     4. FORM INPUTS, SELECT DROPDOWNS & ERROR WIRING
+     ========================================================================== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .field__hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .field :is(input, select) {
+    inline-size: 100%;
+    min-block-size: var(--target-comfortable);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem; /* >= 16px prevents mobile focus zoom */
+  }
+
+  .field :is(input, select)[aria-invalid="true"] {
+    border-color: var(--danger-solid);
+    border-width: 2px;
+  }
+
+  .field__error {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--status-danger-fg);
+  }
+
+  .field__error[hidden] { display: none; }
+
+  /* ==========================================================================
+     5. STRUCTURED DATA TABLE & SCROLLABLE REGION
+     ========================================================================== */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .data-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .data-table caption {
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    text-align: start;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.65rem 1rem;
+    border-block-end: 1px solid var(--border-subtle);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .data-table thead th {
+    background: var(--surface-subtle);
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  .data-table tbody tr:last-child :is(th, td) { border-block-end: 0; }
+  .numeric { text-align: end !important; font-variant-numeric: tabular-nums lining-nums; }
+
+  /* ==========================================================================
+     6. TOP-LAYER NATIVE <dialog> MODAL & [popover] ACTION MENU
+     ========================================================================== */
+  .dialog {
+    inline-size: min(92vw, 28rem);
+    padding: 1.5rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 48px -8px rgb(15 23 42 / 0.32);
+  }
+
+  .dialog:modal { overscroll-behavior: contain; }
+  .dialog::backdrop {
+    background: rgb(15 23 42 / 0.55);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .dialog__actions {
+    margin-block-start: 1.25rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+  }
+
+  .popover-menu {
+    margin: 0.5rem auto auto auto;
+    min-inline-size: 14rem;
+    padding: 0.4rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 14px 32px -4px rgb(15 23 42 / 0.22);
+    list-style: none;
+  }
+
+  .popover-menu:popover-open {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .popover-menu__item {
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding-inline: 0.75rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .popover-menu__item:hover,
+  .popover-menu__item:focus-visible {
+    background: var(--surface-subtle);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+
+  .status-banner {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-subtle);
+    font-size: 0.875rem;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <strong>Core UI Primitives Workbench</strong>
+
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="btn" id="btn-targets" aria-pressed="false">
+          44px Target Box: Off
+        </button>
+
+        <button type="button" class="btn" id="btn-theme" aria-pressed="false">
+          Dark Mode: Off
+        </button>
+
+        <!-- Native Popover API trigger (light-dismiss dropdown) -->
+        <button type="button" class="btn" popovertarget="workspace-menu">
+          Workspace Actions ▾
+        </button>
+
+        <!-- Declarative Invoker Commands API trigger for native <dialog> -->
+        <button type="button" class="btn btn--primary" commandfor="invite-dialog" command="show-modal">
+          + Invite Member
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Native HTML Popover Action Menu (Top-Layer + Esc + Click-Outside Light Dismiss) -->
+  <ul id="workspace-menu" class="popover-menu" popover="auto" aria-label="Workspace actions">
+    <li><button type="button" class="popover-menu__item" data-menu-action="Export CSV report">Export CSV Report</button></li>
+    <li><button type="button" class="popover-menu__item" data-menu-action="Audit access logs">Audit Access Logs</button></li>
+    <li><button type="button" class="popover-menu__item" data-menu-action="Rotate API keys">Rotate API Keys</button></li>
+  </ul>
+
+  <main class="container">
+    <div class="status-banner" id="live-log" role="status" aria-live="polite">
+      Ready — click a stretched Card, test accessible Input validation, open the Popover menu, or launch the native <code>&lt;dialog&gt;</code> modal.
+    </div>
+
+    <!-- 1. CARDS & BADGES (STRETCHED ::after PRIMARY LINK + RAISED SECONDARY BUTTON) -->
+    <section class="section-panel" aria-labelledby="cards-heading">
+      <div>
+        <span class="eyebrow">Primitives · Cards, Stretched Links &amp; Non-Color-Only Badges</span>
+        <h1 id="cards-heading" style="margin:0.2rem 0 0; font-size:clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);">
+          Clean Card Hit Targets Without Wrapping Block Content in <code>&lt;a&gt;</code>
+        </h1>
+      </div>
+
+      <ul class="card-list">
+        <li>
+          <article class="card">
+            <div class="card__header">
+              <h2 class="card__title">
+                <a href="#design-system" data-card-nav="Design System Core">Design System Core</a>
+              </h2>
+              <span class="badge badge--active">
+                <span class="badge__dot" aria-hidden="true"></span>Active
+              </span>
+            </div>
+            <p style="margin:0; font-size:0.875rem; color:var(--ink-muted);">
+              Tokenized primitives, native overlays, and automated axe-core CI checks.
+            </p>
+            <div class="card__footer">
+              <span style="font-size:0.8rem; color:var(--ink-muted);">Updated 2h ago</span>
+              <div class="card__actions">
+                <button type="button" class="btn" aria-pressed="false" data-pin="Design System Core">
+                  Pin
+                </button>
+              </div>
+            </div>
+          </article>
+        </li>
+
+        <li>
+          <article class="card">
+            <div class="card__header">
+              <h2 class="card__title">
+                <a href="#checkout-flow" data-card-nav="Checkout Accessibility">Checkout Accessibility</a>
+              </h2>
+              <span class="badge badge--pending">
+                <span class="badge__dot" aria-hidden="true"></span>In Review
+              </span>
+            </div>
+            <p style="margin:0; font-size:0.875rem; color:var(--ink-muted);">
+              Autocomplete tokens, mobile numeric keypads, and inline error wiring.
+            </p>
+            <div class="card__footer">
+              <span style="font-size:0.8rem; color:var(--ink-muted);">Updated yesterday</span>
+              <div class="card__actions">
+                <button type="button" class="btn" aria-pressed="true" data-pin="Checkout Accessibility">
+                  Pinned
+                </button>
+              </div>
+            </div>
+          </article>
+        </li>
+
+        <li>
+          <article class="card">
+            <div class="card__header">
+              <h2 class="card__title">
+                <a href="#legacy-modals" data-card-nav="Legacy Div-Modal Migration">Legacy Div-Modal Migration</a>
+              </h2>
+              <span class="badge badge--danger">
+                <span class="badge__dot" aria-hidden="true"></span>Blocked
+              </span>
+            </div>
+            <p style="margin:0; font-size:0.875rem; color:var(--ink-muted);">
+              Replacing custom JS focus traps with top-layer <code>&lt;dialog&gt;</code> &amp; <code>showModal()</code>.
+            </p>
+            <div class="card__footer">
+              <span style="font-size:0.8rem; color:var(--ink-muted);">3 blockers</span>
+              <div class="card__actions">
+                <button type="button" class="btn" aria-pressed="false" data-pin="Legacy Div-Modal Migration">
+                  Pin
+                </button>
+              </div>
+            </div>
+          </article>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 2. INPUTS, SELECT & ACCESSIBLE VALIDATION -->
+    <section class="section-panel" aria-labelledby="forms-heading">
+      <div>
+        <span class="eyebrow">Primitives · Explicit Labels, Mobile Keyboards &amp; Error Association</span>
+        <h2 id="forms-heading" style="margin:0.2rem 0 0; font-size:1.25rem;">
+          Accessible Form Controls (<code>for</code>/<code>id</code>, <code>inputmode</code>, <code>autocomplete</code>, <code>aria-describedby</code>)
+        </h2>
+      </div>
+
+      <form id="verify-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="work-email">Work email</label>
+            <input
+              id="work-email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              placeholder="ada@company.org"
+              aria-describedby="email-hint"
+              aria-invalid="false"
+              required
+            >
+            <p id="email-hint" class="field__hint">Must use your organization domain.</p>
+            <p id="email-error" class="field__error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="otp-code">6-digit security PIN</label>
+            <input
+              id="otp-code"
+              name="otp"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              placeholder="123456"
+              aria-describedby="otp-hint"
+              aria-invalid="false"
+              required
+            >
+            <p id="otp-hint" class="field__hint">Opens numeric keypad without number-spinner arrows.</p>
+            <p id="otp-error" class="field__error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="dept-filter">Filter table by role</label>
+            <select id="dept-filter" name="role">
+              <option value="all">All roles</option>
+              <option value="Staff Engineer">Staff Engineer</option>
+              <option value="Design Systems">Design Systems</option>
+              <option value="Security Lead">Security Lead</option>
+            </select>
+            <p class="field__hint">Native <code>&lt;select&gt;</code> filters the data table below.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:1rem; display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <button type="submit" class="btn btn--primary">Validate Fields</button>
+          <button type="reset" class="btn" id="btn-reset-form">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. SEMANTIC DATA TABLE -->
+    <section class="section-panel" aria-labelledby="table-heading">
+      <div>
+        <span class="eyebrow">Primitives · Structured Tabular Data (Never Layout Grids)</span>
+        <h2 id="table-heading" style="margin:0.2rem 0 0; font-size:1.25rem;">
+          <code>&lt;table&gt;</code> with <code>&lt;caption&gt;</code>, <code>scope="col|row"</code> &amp; Scrollable Region
+        </h2>
+      </div>
+
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="team-caption">
+        <table class="data-table">
+          <caption id="team-caption">Team role &amp; seat summary</caption>
+          <thead>
+            <tr>
+              <th scope="col">Member</th>
+              <th scope="col">Role</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="numeric">Monthly Seat</th>
+            </tr>
+          </thead>
+          <tbody id="team-tbody">
+            <tr data-role="Staff Engineer">
+              <th scope="row">Ada Lovelace</th>
+              <td>Staff Engineer</td>
+              <td><span class="badge badge--active"><span class="badge__dot" aria-hidden="true"></span>Active</span></td>
+              <td class="numeric">$49.00</td>
+            </tr>
+            <tr data-role="Design Systems">
+              <th scope="row">Grace Hopper</th>
+              <td>Design Systems</td>
+              <td><span class="badge badge--active"><span class="badge__dot" aria-hidden="true"></span>Active</span></td>
+              <td class="numeric">$49.00</td>
+            </tr>
+            <tr data-role="Security Lead">
+              <th scope="row">Margaret Hamilton</th>
+              <td>Security Lead</td>
+              <td><span class="badge badge--pending"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td>
+              <td class="numeric">$65.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. NATIVE TOP-LAYER MODAL DIALOG -->
+  <dialog id="invite-dialog" class="dialog" closedby="closerequest" aria-labelledby="dialog-title">
+    <h2 id="dialog-title" style="margin:0 0 0.35rem; font-size:1.25rem;">Invite team member</h2>
+    <p style="margin:0 0 1rem; font-size:0.875rem; color:var(--ink-muted);">
+      Uses native <code>&lt;dialog&gt;</code> + <code>showModal()</code>: top-layer promotion, automatic background inertness, <code>Esc</code> dismissal, and focus restoration.
+    </p>
+    <form method="dialog" id="invite-form">
+      <div style="display:grid; gap:0.85rem;">
+        <div class="field">
+          <label for="invite-name">Full name</label>
+          <input id="invite-name" name="memberName" type="text" autocomplete="name" placeholder="Katherine Johnson" autofocus>
+        </div>
+        <div class="field">
+          <label for="invite-role">Role</label>
+          <select id="invite-role" name="memberRole">
+            <option value="Staff Engineer">Staff Engineer</option>
+            <option value="Design Systems">Design Systems</option>
+            <option value="Security Lead">Security Lead</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dialog__actions">
+        <button type="submit" value="cancel" class="btn">Cancel</button>
+        <button type="submit" value="confirm" class="btn btn--primary">Send invite</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const log = document.getElementById('live-log');
+
+      // 1. Progressive fallback if browser lacks native Invoker Commands API (commandfor / command)
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        document.addEventListener('click', function (e) {
+          const btn = e.target.closest('button[commandfor][command]');
+          if (!btn) return;
+          const target = document.getElementById(btn.getAttribute('commandfor'));
+          if (target && btn.getAttribute('command') === 'show-modal') {
+            target.showModal();
+          }
+        });
+      }
+
+      // 2. Toggle buttons (aria-pressed)
+      const themeBtn = document.getElementById('btn-theme');
+      themeBtn.addEventListener('click', function () {
+        const dark = root.getAttribute('data-theme') !== 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        themeBtn.setAttribute('aria-pressed', String(dark));
+        themeBtn.textContent = 'Dark Mode: ' + (dark ? 'On' : 'Off');
+      });
+
+      const targetsBtn = document.getElementById('btn-targets');
+      targetsBtn.addEventListener('click', function () {
+        const on = targetsBtn.getAttribute('aria-pressed') !== 'true';
+        targetsBtn.setAttribute('aria-pressed', String(on));
+        targetsBtn.textContent = '44px Target Box: ' + (on ? 'On' : 'Off');
+        document.body.classList.toggle('inspect-targets', on);
+      });
+
+      // 3. Card primary stretched link vs independent secondary Pin button
+      document.querySelectorAll('[data-card-nav]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          log.textContent = 'Card primary link activated: "' + link.getAttribute('data-card-nav') + '"';
+        });
+      });
+
+      document.querySelectorAll('[data-pin]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const pressed = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', String(pressed));
+          btn.textContent = pressed ? 'Pinned' : 'Pin';
+          log.textContent = (pressed ? 'Pinned "' : 'Unpinned "') + btn.getAttribute('data-pin') + '" without triggering the stretched card link!';
+        });
+      });
+
+      // 4. Popover action menu keyboard roving + selection log
+      const menu = document.getElementById('workspace-menu');
+      menu.addEventListener('keydown', function (e) {
+        const items = Array.from(menu.querySelectorAll('.popover-menu__item'));
+        const idx = items.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          items[(idx + 1) % items.length].focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          items[(idx - 1 + items.length) % items.length].focus();
+        }
+      });
+
+      menu.querySelectorAll('[data-menu-action]').forEach(function (item) {
+        item.addEventListener('click', function () {
+          if (menu.hidePopover) menu.hidePopover();
+          log.textContent = 'Popover menu action executed: ' + item.getAttribute('data-menu-action');
+        });
+      });
+
+      // 5. Accessible Form Validation helper (preserves hint ID + appends error ID in aria-describedby)
+      function setFieldError(input, errEl, msg) {
+        const invalid = Boolean(msg);
+        input.setAttribute('aria-invalid', String(invalid));
+        errEl.textContent = msg ? '⚠ ' + msg : '';
+        errEl.hidden = !invalid;
+        const ids = (input.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter(function (id) { return id && id !== errEl.id; });
+        if (invalid) ids.push(errEl.id);
+        input.setAttribute('aria-describedby', ids.join(' '));
+      }
+
+      const verifyForm = document.getElementById('verify-form');
+      const emailInput = document.getElementById('work-email');
+      const emailErr = document.getElementById('email-error');
+      const otpInput = document.getElementById('otp-code');
+      const otpErr = document.getElementById('otp-error');
+
+      verifyForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        let firstInvalid = null;
+
+        if (!emailInput.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) {
+          setFieldError(emailInput, emailErr, 'Enter a valid work email address (e.g. ada@company.org).');
+          firstInvalid = firstInvalid || emailInput;
+        } else {
+          setFieldError(emailInput, emailErr, '');
+        }
+
+        if (!/^[0-9]{6}$/.test(otpInput.value.trim())) {
+          setFieldError(otpInput, otpErr, 'Enter a 6-digit numeric security PIN.');
+          firstInvalid = firstInvalid || otpInput;
+        } else {
+          setFieldError(otpInput, otpErr, '');
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          log.textContent = 'Validation failed — focused first invalid field with aria-describedby error.';
+        } else {
+          log.textContent = 'All form inputs passed accessible validation!';
+        }
+      });
+
+      verifyForm.addEventListener('reset', function () {
+        setFieldError(emailInput, emailErr, '');
+        setFieldError(otpInput, otpErr, '');
+        document.querySelectorAll('#team-tbody tr').forEach(function (r) { r.hidden = false; });
+      });
+
+      // Native <select> filters data table live
+      document.getElementById('dept-filter').addEventListener('change', function (e) {
+        const val = e.target.value;
+        document.querySelectorAll('#team-tbody tr').forEach(function (row) {
+          row.hidden = val !== 'all' && row.getAttribute('data-role') !== val;
+        });
+      });
+
+      // 6. Native <dialog> close event & live table row insertion
+      const dialog = document.getElementById('invite-dialog');
+      dialog.addEventListener('close', function () {
+        if (dialog.returnValue !== 'confirm') {
+          log.textContent = 'Modal dismissed (returnValue: "' + (dialog.returnValue || 'cancel/esc') + '"). Focus restored to trigger.';
+          return;
+        }
+        const nameInput = document.getElementById('invite-name');
+        const roleSelect = document.getElementById('invite-role');
+        const name = nameInput.value.trim() || 'Katherine Johnson';
+        const role = roleSelect.value;
+
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-role', role);
+
+        const th = document.createElement('th');
+        th.setAttribute('scope', 'row');
+        th.textContent = name;
+
+        const tdRole = document.createElement('td');
+        tdRole.textContent = role;
+
+        const tdStatus = document.createElement('td');
+        tdStatus.innerHTML = '<span class="badge badge--pending"><span class="badge__dot" aria-hidden="true"></span>Pending</span>';
+
+        const tdCost = document.createElement('td');
+        tdCost.className = 'numeric';
+        tdCost.textContent = '$49.00';
+
+        tr.append(th, tdRole, tdStatus, tdCost);
+        document.getElementById('team-tbody').appendChild(tr);
+        nameInput.value = '';
+        log.textContent = 'Invited "' + name + '" (' + role + ') via <form method="dialog"> and appended to <table>.';
+      });
+    })();
+  </script>
+</body>
+</html>

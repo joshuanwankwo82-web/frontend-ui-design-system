@@ -1,0 +1,46 @@
+/* src/styles/components/surfaces.css
+ * Pattern A: 60-30-10 Neutral Surface & Elevation Hierarchy.
+ * Uses layered neutral tokens + runtime color-mix() brand tinting with @supports fallback.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer primitives {
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  .surface-card {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .surface-card--raised {
+    background-color: var(--bg-surface-raised);
+    border-color: var(--border-subtle);
+  }
+
+  .surface-card--brand-tinted {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  @supports (background-color: color-mix(in oklch, #000, #fff)) {
+    .surface-card--brand-tinted {
+      /* Percentages sum to 100% to avoid the accidental alpha-transparency trap */
+      background-color: color-mix(in oklch, var(--bg-surface) 92%, var(--brand-primary) 8%);
+      border-color: color-mix(in oklch, var(--border-subtle) 75%, var(--brand-primary) 25%);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .surface-card,
+    .surface-card--raised,
+    .surface-card--brand-tinted {
+      border: 1px solid CanvasText;
+    }
+  }
+}

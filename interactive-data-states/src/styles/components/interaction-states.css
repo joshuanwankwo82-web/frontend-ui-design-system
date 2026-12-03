@@ -1,0 +1,111 @@
+/* src/styles/components/interaction-states.css
+ * Separates pointer Hover (@media (hover: hover)), momentary :active press,
+ * persistent dual-color :focus-visible, Disabled / aria-disabled, and in-flight aria-busy.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer states {
+  /* Prevent sticky headers/footers from obscuring keyboard-focused controls (WCAG 2.4.11) */
+  :is(a, button, input, select, textarea, summary, [tabindex]):not([tabindex="-1"]) {
+    scroll-margin-block-start: var(--focus-scroll-margin-top, 4.75rem);
+    scroll-margin-block-end: var(--focus-scroll-margin-bottom, 2rem);
+  }
+
+  .action-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem; /* 44px touch target */
+    padding-inline: 1rem;
+    border: 1px solid var(--btn-primary-bg);
+    border-radius: 0.5rem;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-hover) ease,
+      transform var(--duration-press) ease;
+  }
+
+  .action-btn--secondary {
+    border-color: var(--state-border-strong);
+    background: var(--state-surface);
+    color: var(--state-ink);
+  }
+
+  /* 1. Hover: gated to true hover-capable pointers so mobile taps never get stuck */
+  @media (hover: hover) and (pointer: fine) {
+    .action-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+      background: var(--btn-primary-hover);
+    }
+    .action-btn--secondary:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+      background: var(--state-surface-hover);
+    }
+  }
+
+  /* 2. Active: momentary physical press confirmation while held down */
+  .action-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):active {
+    transform: scale(0.98);
+  }
+
+  /* 3. Focus-Visible: 2-color ring (>=3:1 against both light & dark adjacent surfaces) */
+  .action-btn:focus-visible,
+  .focusable-control:focus-visible {
+    outline: 3px solid var(--focus-ring-outer);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-ring-halo);
+  }
+
+  /* 4. Disabled & Focus-Discoverable aria-disabled="true" */
+  .action-btn:disabled,
+  .action-btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .action-btn[aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+
+  /* 5. In-Flight Loading Button (aria-busy="true") */
+  .action-btn__spinner {
+    display: none;
+  }
+
+  .action-btn[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .action-btn[aria-busy="true"] .action-btn__spinner {
+    display: inline-block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 9999px;
+    animation: state-spin 0.75s linear infinite;
+  }
+
+  @keyframes state-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .action-btn {
+      transition: none;
+    }
+    .action-btn:not(:disabled):not([aria-disabled="true"]):active {
+      transform: none;
+    }
+    .action-btn[aria-busy="true"] .action-btn__spinner {
+      animation-duration: 2.5s; /* Gentle slow indicator or static hourglass */
+    }
+  }
+}

@@ -1,0 +1,219 @@
+/* src/styles/tokens/surface-elevation-tokens.css
+ * Canonical Layer 2 depth, concentric radii, z-index planes, hairline borders & frosted backdrops.
+ */
+@layer reset, tokens, base, layout, primitives, patterns, states, motion, utilities;
+
+@layer tokens {
+  :where(:root),
+  :where([data-theme="light"]) {
+    color-scheme: light;
+    --color-brand-primary: oklch(0.545 0.215 262);
+    --color-brand-primary-hover: oklch(0.475 0.205 262);
+    --color-brand-subtle: oklch(0.950 0.035 255);
+    --color-surface-sunken: oklch(0.965 0.004 250);
+    --color-surface-canvas: oklch(0.985 0.002 250);
+    --color-surface-raised: oklch(1 0 0);
+    --color-surface-floating: oklch(1 0 0);
+    --color-surface-subtle: oklch(0.965 0.004 250);
+    --color-text-primary: oklch(0.145 0.014 250);
+    --color-text-muted: oklch(0.510 0.014 250);
+    --color-text-on-brand: oklch(1 0 0);
+    --color-border-subtle: oklch(0.865 0.008 250);
+    --color-border-control: oklch(0.630 0.012 250);
+    --color-border-focus: oklch(0.475 0.205 262);
+    --color-focus-halo: oklch(1 0 0);
+    --color-status-danger: oklch(0.505 0.195 25);
+    --color-status-danger-bg: oklch(0.950 0.045 25);
+    --color-status-danger-fg: oklch(0.505 0.195 25);
+    --color-status-success: oklch(0.480 0.140 150);
+    --color-status-success-bg: oklch(0.955 0.045 150);
+    --color-status-success-fg: oklch(0.395 0.115 150);
+    --color-status-warning: oklch(0.420 0.110 75);
+    --color-status-warning-bg: oklch(0.955 0.055 85);
+    --color-status-warning-fg: oklch(0.420 0.110 75);
+    --color-status-info: oklch(0.420 0.155 258);
+    --color-status-info-bg: oklch(0.950 0.035 255);
+    --color-status-info-fg: oklch(0.420 0.155 258);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      color-scheme: dark;
+      --color-brand-primary: oklch(0.545 0.215 262);
+      --color-brand-primary-hover: oklch(0.660 0.185 262);
+      --color-brand-subtle: oklch(0.240 0.075 260);
+      --color-surface-sunken: oklch(0.145 0.014 250);
+      --color-surface-canvas: oklch(0.145 0.014 250);
+      --color-surface-raised: oklch(0.210 0.016 250);
+      --color-surface-floating: oklch(0.285 0.016 250);
+      --color-surface-subtle: oklch(0.285 0.016 250);
+      --color-text-primary: oklch(0.985 0.002 250);
+      --color-text-muted: oklch(0.865 0.008 250);
+      --color-text-on-brand: oklch(1 0 0);
+      --color-border-subtle: oklch(0.285 0.016 250);
+      --color-border-control: oklch(0.540 0.014 250);
+      --color-border-focus: oklch(0.720 0.175 262);
+      --color-focus-halo: oklch(0.145 0.014 250);
+      --color-status-danger: oklch(0.840 0.115 22);
+      --color-status-danger-bg: oklch(0.245 0.065 25);
+      --color-status-danger-fg: oklch(0.840 0.115 22);
+      --color-status-success: oklch(0.845 0.115 150);
+      --color-status-success-bg: oklch(0.245 0.055 150);
+      --color-status-success-fg: oklch(0.845 0.115 150);
+      --color-status-warning: oklch(0.860 0.115 82);
+      --color-status-warning-bg: oklch(0.255 0.055 80);
+      --color-status-warning-fg: oklch(0.860 0.115 82);
+      --color-status-info: oklch(0.720 0.175 262);
+      --color-status-info-bg: oklch(0.240 0.075 260);
+      --color-status-info-fg: oklch(0.720 0.175 262);
+    }
+  }
+
+  :where([data-theme="dark"]) {
+    color-scheme: dark;
+    --color-brand-primary: oklch(0.545 0.215 262);
+    --color-brand-primary-hover: oklch(0.660 0.185 262);
+    --color-brand-subtle: oklch(0.240 0.075 260);
+    --color-surface-sunken: oklch(0.145 0.014 250);
+    --color-surface-canvas: oklch(0.145 0.014 250);
+    --color-surface-raised: oklch(0.210 0.016 250);
+    --color-surface-floating: oklch(0.285 0.016 250);
+    --color-surface-subtle: oklch(0.285 0.016 250);
+    --color-text-primary: oklch(0.985 0.002 250);
+    --color-text-muted: oklch(0.865 0.008 250);
+    --color-text-on-brand: oklch(1 0 0);
+    --color-border-subtle: oklch(0.285 0.016 250);
+    --color-border-control: oklch(0.540 0.014 250);
+    --color-border-focus: oklch(0.720 0.175 262);
+    --color-focus-halo: oklch(0.145 0.014 250);
+    --color-status-danger: oklch(0.840 0.115 22);
+    --color-status-danger-bg: oklch(0.245 0.065 25);
+    --color-status-danger-fg: oklch(0.840 0.115 22);
+    --color-status-success: oklch(0.845 0.115 150);
+    --color-status-success-bg: oklch(0.245 0.055 150);
+    --color-status-success-fg: oklch(0.845 0.115 150);
+    --color-status-warning: oklch(0.860 0.115 82);
+    --color-status-warning-bg: oklch(0.255 0.055 80);
+    --color-status-warning-fg: oklch(0.860 0.115 82);
+    --color-status-info: oklch(0.720 0.175 262);
+    --color-status-info-bg: oklch(0.240 0.075 260);
+    --color-status-info-fg: oklch(0.720 0.175 262);
+  }
+
+  @media (forced-colors: active) {
+    :where(:root) {
+      --color-surface-canvas: Canvas;
+      --color-surface-raised: Canvas;
+      --color-surface-floating: Canvas;
+      --color-text-primary: CanvasText;
+      --color-text-muted: CanvasText;
+      --color-border-subtle: CanvasText;
+      --color-border-control: ButtonBorder;
+      --color-border-focus: Highlight;
+    }
+  }
+
+  :root {
+    /* 1. Canonical Corner Radii Scale */
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --radius-full: 9999px;
+
+    /* 2. Canonical Z-Axis Stacking Registry */
+    --z-base: 0;
+    --z-raised: 10;
+    --z-sticky: 100;
+    --z-popover: 200;
+    --z-drawer: 300;
+    --z-modal: 400;
+    --z-toast: 500;
+
+    /* 3. Surface Planes bound to canonical `--color-surface-*` */
+    --surface-sunken: var(--color-surface-sunken);
+    --surface-base: var(--color-surface-canvas);
+    --surface-raised: var(--color-surface-raised);
+    --surface-floating: var(--color-surface-floating);
+    --border-control: var(--color-border-control);
+
+    --surface-overlay-solid: rgb(255 255 255 / 0.96);
+    --surface-overlay: rgb(255 255 255 / 0.82);
+    --border-hairline: rgb(15 23 42 / 0.12);
+    --ring-specular-top: 0 0 0 transparent;
+
+    /* 4. Multi-Layer Overhead Shadows */
+    --shadow-color: 15 23 42;
+    --shadow-flat: none;
+    --shadow-raised:
+      0 1px 2px rgb(var(--shadow-color) / 0.06),
+      0 4px 12px rgb(var(--shadow-color) / 0.08);
+    --shadow-floating:
+      0 4px 8px rgb(var(--shadow-color) / 0.08),
+      0 16px 32px rgb(var(--shadow-color) / 0.14);
+    --shadow-modal:
+      0 8px 16px -4px rgb(var(--shadow-color) / 0.10),
+      0 24px 48px -8px rgb(var(--shadow-color) / 0.20);
+
+    --drop-shadow-cutout: drop-shadow(0 8px 16px rgb(15 23 42 / 0.18));
+    --backdrop-blur-bar: blur(12px) saturate(140%);
+    --scrim-bottom-ink: linear-gradient(
+      to top,
+      rgb(2 6 23 / 0.84) 0%,
+      rgb(2 6 23 / 0.42) 48%,
+      rgb(2 6 23 / 0) 100%
+    );
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface-overlay-solid: rgb(15 23 42 / 0.96);
+      --surface-overlay: rgb(15 23 42 / 0.78);
+      --border-hairline: rgb(248 250 252 / 0.12);
+      --ring-specular-top: inset 0 1px 0 0 rgb(255 255 255 / 0.07);
+      --shadow-color: 0 0 0;
+      --shadow-raised:
+        var(--ring-specular-top),
+        0 2px 4px rgb(var(--shadow-color) / 0.36),
+        0 8px 20px -4px rgb(var(--shadow-color) / 0.45);
+      --shadow-floating:
+        var(--ring-specular-top),
+        0 8px 16px -2px rgb(var(--shadow-color) / 0.45),
+        0 24px 44px -8px rgb(var(--shadow-color) / 0.62);
+      --drop-shadow-cutout: drop-shadow(0 10px 20px rgb(0 0 0 / 0.55));
+    }
+  }
+
+  [data-theme="dark"] {
+    --surface-overlay-solid: rgb(15 23 42 / 0.96);
+    --surface-overlay: rgb(15 23 42 / 0.78);
+    --border-hairline: rgb(248 250 252 / 0.12);
+    --ring-specular-top: inset 0 1px 0 0 rgb(255 255 255 / 0.07);
+    --shadow-color: 0 0 0;
+    --shadow-raised:
+      var(--ring-specular-top),
+      0 2px 4px rgb(var(--shadow-color) / 0.36),
+      0 8px 20px -4px rgb(var(--shadow-color) / 0.45);
+    --shadow-floating:
+      var(--ring-specular-top),
+      0 8px 16px -2px rgb(var(--shadow-color) / 0.45),
+      0 24px 44px -8px rgb(var(--shadow-color) / 0.62);
+    --drop-shadow-cutout: drop-shadow(0 10px 20px rgb(0 0 0 / 0.55));
+  }
+
+  @supports (background: color-mix(in oklab, white 80%, transparent)) {
+    :root {
+      --surface-overlay: color-mix(in oklab, var(--surface-raised) 82%, transparent);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --border-hairline: CanvasText;
+      --shadow-raised: none;
+      --shadow-floating: none;
+      --shadow-modal: none;
+    }
+  }
+}

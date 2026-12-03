@@ -1,0 +1,29 @@
+# Verified Reference URLs — Transitions, Top-Layer Motion & Micro-Interactions
+
+> **Verification Policy**: Every URL below was live-fetched via `fetch_page` and verified on `2026-12-01` (`Africa/Lagos`). Prefer **Official** Chrome Developers, MDN, Google `web.dev`, and W3C WCAG 2.2 documentation first, supplemented by **Reputable** front-end engineering guides.
+
+---
+
+## 1. Official Browser, W3C WCAG 2.2 & MDN Specifications
+
+| Topic | Verified URL | Authority | Last Verified | Key Takeaway |
+| :--- | :--- | :--- | :--- | :--- |
+| **Animate Elements To and From Top Layer** | [https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/animate-to-from-top-layer](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/animate-to-from-top-layer) | Official (Chrome for Developers) | `2026-12-01` | Canonical 4-part top-layer pattern (`transition-behavior: allow-discrete` kept separate from shorthand, `overlay`, `@starting-style` placed after open state, `::backdrop`), plus `canTransitionDisplay()` runtime probe and `getAnimations()` exit fallback. |
+| **CSS `transition-behavior` Property** | [https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transition-behavior](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transition-behavior) | Official (MDN) | `2026-12-01` | `allow-discrete` enables discrete properties; for `display: none`, flips to visible at `0%` on entry and flips to `none` at `100%` on exit so transitions stay visible throughout. |
+| **CSS `@starting-style` At-Rule** | [https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@starting-style](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@starting-style) | Official (MDN) | `2026-12-01` | Defines before-change styles on first render or `display: none` entry; shares equal specificity with the open rule so it **must appear after or nested inside** the open selector. |
+| **CSS `overlay` Property** | [https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overlay](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overlay) | Official (MDN) | `2026-12-01` | Browser-controlled property (`auto` / `none`) that defers top-layer removal during exit transitions when listed in `transition-property` alongside `transition-behavior: allow-discrete`. |
+| **CSS Anchor Positioning Module** | [https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning) | Official (MDN) | `2026-12-01` | Binds triggers (`anchor-name`) to tethered tooltips/popovers (`position-anchor` + `position-area`) with CSS-only viewport collision flipping (`position-try-fallbacks: flip-block`). |
+| **HTML Popover API (`popover="auto"`)** | [https://developer.mozilla.org/en-US/docs/Web/API/Popover_API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) | Official (MDN) | `2026-12-01` | Promotes non-modal drawers/menus to the top layer via declarative `popovertarget` / `popovertargetaction` with automatic `Escape` and outside-click light-dismiss. |
+| **High-Performance CSS Animations Guide** | [https://web.dev/articles/animations-guide](https://web.dev/articles/animations-guide) | Official (Google `web.dev`) | `2026-12-01` | Restrict motion to GPU compositor properties (`transform`, `opacity`) and avoid animating layout/paint properties (`width`, `height`, `top`, `left`, `margin`). |
+| **WCAG 2.2 SC 1.4.13 — Content on Hover or Focus (AA)** | [https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html) | Official (W3C WAI) | `2026-12-01` | Custom hover/focus tooltips MUST be **Dismissible** (`Esc` closes without moving focus), **Hoverable** (pointer can enter tooltip across gap), and **Persistent** while hovered/focused. |
+| **CSS `@media (prefers-reduced-motion)`** | [https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion) | Official (MDN) | `2026-12-01` | Eliminates vestibular spatial motion (`translate`, `scale`) when OS reduced-motion is enabled, replacing it with instant or gentle opacity-only transitions. |
+
+---
+
+## 2. Reputable Front-End Motion & Micro-Interaction Engineering Guides
+
+| Topic | Verified URL | Authority | Last Verified | Key Takeaway |
+| :--- | :--- | :--- | :--- | :--- |
+| **Transitioning Top-Layer Entries And The Display Property In CSS (Jan 2025)** | [https://www.smashingmagazine.com/2025/01/transitioning-top-layer-entries-display-property-css/](https://www.smashingmagazine.com/2025/01/transitioning-top-layer-entries-display-property-css/) | Reputable (Smashing Magazine — Brecht De Ruyte) | `2026-12-01` | Deep dive into CSS Transitions Level 2 before-change styles, `@starting-style`, `allow-discrete`, top-layer `<dialog>` / `[popover]` transitions, and progressive enhancement. |
+| **CSS Transitions and Animations: The Complete Native CSS Guide (2026)** | [https://cssawwwards.com/blog/css-transitions-animations-guide-2026](https://cssawwwards.com/blog/css-transitions-animations-guide-2026) | Reputable (CSS Awwwards) | `2026-12-01` | Why `transition: all` harms performance, explicit property lists, timing curves (`ease-out` entry, `ease-in` exit, `linear` loops, `cubic-bezier`), and `prefers-reduced-motion`. |
+| **12 Micro-Interactions Worth Building in 2026 (Updated Aug 2026)** | [https://enstacked.com/best-micro-interactions-examples/](https://enstacked.com/best-micro-interactions-examples/) | Reputable (Enstacked — Vaishali Pitroda) | `2026-12-01` | Practical `150ms–300ms` timing window discipline, tactile button states, skeleton/streaming states, hover vs. keyboard parity, and Dan Saffer's restraint principle. |
